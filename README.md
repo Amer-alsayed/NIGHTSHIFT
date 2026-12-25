@@ -2,11 +2,11 @@
 
 # NIGHTSHIFT
 
+![A fork of lightning above the M4 reflected across the wet highway](media/strike.png)
+
 **A midnight drive through a thunderstorm.**
 
 [**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/NIGHTSHIFT-1.0.0-rc1-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc1)
-
-[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/midnight.gif)](media/nightshift.mp4)
 
 *Windows x64 · Free release candidate · Developed by [Amer El Sayed](https://github.com/Amer-alsayed)*
 
@@ -26,7 +26,7 @@ Switch to the cockpit and watch the wipers clear the windshield. Water collects 
 |:---:|:---:|
 | ![Cockpit and instruments in heavy rain](media/cabin.png) | ![Low three-quarter view of the M4 in the rain](media/tracking.png) |
 
-![A fork of lightning above the M4 reflected across the wet highway](media/strike.png)
+[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/midnight.gif)](media/nightshift.mp4)
 
 *Eight seconds into the [teaser](media/nightshift.mp4), lightning lights up the road and the spray behind the M4.*
 
