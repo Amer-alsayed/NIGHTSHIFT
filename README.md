@@ -22,7 +22,11 @@ Slip behind the wheel of a BMW M4 Competition on a fictional expressway. Watch a
 
 ## From the driver's seat
 
-Switch to the cockpit and watch the wipers clear the windshield. Water collects on the side windows and mirrors while the dashboard tracks your speed and gear. Switch back to chase view to see how the rear tires break loose under power.
+[![A glance at the left mirror before lightning illuminates the wet road through the windshield](media/cockpit-drive.gif)](media/cockpit-drive.mp4)
+
+[Watch the cockpit drive in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/cockpit-drive.mp4) · 8 seconds · Silent
+
+Press **V** to switch to the cockpit and watch the wipers clear the windshield. Water collects on the side windows and mirrors while the dashboard tracks your speed and gear. Switch back to chase view to see how the rear tires break loose under power.
 
 | Through the windshield | On the expressway |
 |:---:|:---:|
