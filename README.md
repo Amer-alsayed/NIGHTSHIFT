@@ -2,11 +2,11 @@
 
 # NIGHTSHIFT
 
-**A midnight drive through a summer storm.**
+**A midnight drive through a thunderstorm.**
 
-[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/NIGHTSHIFT-1.0.0-rc1-Windows-x64.zip) · [Watch the teaser in 720p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc1)
+[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/NIGHTSHIFT-1.0.0-rc1-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc1)
 
-[![In-game footage of the M4 passing traffic, switching to the cockpit and accelerating down the expressway](media/drive.gif)](media/nightshift.mp4)
+[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/drive.gif)](media/nightshift.mp4)
 
 *Windows x64 · Free release candidate · Developed by [Amer El Sayed](https://github.com/Amer-alsayed)*
 
@@ -16,21 +16,23 @@
 
 Slip behind the wheel of a BMW M4 Competition on a fictional expressway. Watch a flash of lightning light up the traffic ahead, then follow the taillights into the dark. There’s no finish line. Pick a gap, settle into a lane, or turn the traffic down and practice catching a slide.
 
-![Lightning over the wet expressway, reflected in the lanes around the M4](media/lightning.png)
+![Lightning reflected in the wet expressway ahead of the M4](media/storm.jpg)
 
 ## From the driver's seat
 
 Switch to the cockpit and watch the wipers clear the windshield. Water collects on the side windows and mirrors while the dashboard tracks your speed and gear. Switch back to chase view to see how the rear tires break loose under power.
 
-| Through the windshield | On the throttle |
+| Through the windshield | On the expressway |
 |:---:|:---:|
-| ![Cockpit and instruments in heavy rain](media/cockpit.png) | ![Exhaust flames on the night highway](media/exhaust.png) |
+| ![Cockpit and instruments in heavy rain](media/wipers.jpg) | ![Low three-quarter view of the M4 in the rain](media/tracking.jpg) |
 
 ## Make it yours
 
 Press **P** to open the paint studio. Start with a swatch, adjust the hue, and dial in the metallic finish. Watch the reflections change across the bodywork as you move the sliders.
 
-![The in-game paint studio with color and material controls](media/studio.png)
+![Gloss white paint and reflections under the trees](media/afterdark.jpg)
+
+*Captured in the game at 1080p with traffic and HUD off, cinematic cameras and timed storm lighting. The teaser is silent and color graded.*
 
 ## Start driving
 
