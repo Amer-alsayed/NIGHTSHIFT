@@ -2,6 +2,8 @@
 
 # NIGHTSHIFT
 
+[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/midnight.gif)](media/nightshift.mp4)
+
 ![A fork of lightning above the M4 reflected across the wet highway](media/strike.png)
 
 **A midnight drive through a thunderstorm.**
@@ -25,10 +27,6 @@ Switch to the cockpit and watch the wipers clear the windshield. Water collects 
 | Through the windshield | On the expressway |
 |:---:|:---:|
 | ![Cockpit and instruments in heavy rain](media/cabin.png) | ![Low three-quarter view of the M4 in the rain](media/tracking.png) |
-
-[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/midnight.gif)](media/nightshift.mp4)
-
-*Eight seconds into the [teaser](media/nightshift.mp4), lightning lights up the road and the spray behind the M4.*
 
 ## Make it yours
 
