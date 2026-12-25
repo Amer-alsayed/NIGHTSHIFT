@@ -26,13 +26,17 @@ Switch to the cockpit and watch the wipers clear the windshield. Water collects 
 |:---:|:---:|
 | ![Cockpit and instruments in heavy rain](media/cabin.png) | ![Low three-quarter view of the M4 in the rain](media/tracking.png) |
 
+![A fork of lightning above the M4 reflected across the wet highway](media/strike.png)
+
+*Eight seconds into the [teaser](media/nightshift.mp4), lightning lights up the road and the spray behind the M4.*
+
 ## Make it yours
 
 Press **P** to open the paint studio. Start with a swatch, adjust the hue, and dial in the metallic finish. Watch the reflections change across the bodywork as you move the sliders.
 
 ![Gloss white paint and reflections under the trees](media/afterdark.png)
 
-*Captured in-game at 1080p with traffic and the HUD off. The screenshots show the game’s nighttime lighting without color grading. The silent teaser uses cinematic cameras and one timed lightning strike.*
+*Captured in-game at 1080p with traffic and the HUD off. The screenshots show the game's nighttime lighting without color grading. The silent teaser uses cinematic cameras and one timed lightning strike.*
 
 ## Start driving
 
