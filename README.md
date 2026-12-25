@@ -1,0 +1,60 @@
+<div align="center">
+
+# NIGHTSHIFT
+
+**A midnight drive through a summer storm.**
+
+[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/NIGHTSHIFT-1.0.0-rc1-Windows-x64.zip) · [Watch the teaser in 720p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc1)
+
+[![In-game footage of the M4 passing traffic, switching to the cockpit and accelerating down the expressway](media/drive.gif)](media/nightshift.mp4)
+
+*Windows x64 · Free release candidate · Developed by [Amer El Sayed](https://github.com/Amer-alsayed)*
+
+</div>
+
+## Drive into the storm
+
+Slip behind the wheel of a BMW M4 Competition on a fictional expressway. Watch a flash of lightning light up the traffic ahead, then follow the taillights into the dark. There’s no finish line. Pick a gap, settle into a lane, or turn the traffic down and practice catching a slide.
+
+![Lightning over the wet expressway, reflected in the lanes around the M4](media/lightning.png)
+
+## From the driver's seat
+
+Switch to the cockpit and watch the wipers clear the windshield. Water collects on the side windows and mirrors while the dashboard tracks your speed and gear. Switch back to chase view to see how the rear tires break loose under power.
+
+| Through the windshield | On the throttle |
+|:---:|:---:|
+| ![Cockpit and instruments in heavy rain](media/cockpit.png) | ![Exhaust flames on the night highway](media/exhaust.png) |
+
+## Make it yours
+
+Press **P** to open the paint studio. Start with a swatch, adjust the hue, and dial in the metallic finish. Watch the reflections change across the bodywork as you move the sliders.
+
+![The in-game paint studio with color and material controls](media/studio.png)
+
+## Start driving
+
+1. Download **NIGHTSHIFT-1.0.0-rc1-Windows-x64.zip** from [Releases](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc1). GitHub's automatic source archives contain this showcase only.
+2. Extract the whole folder to a writable location. Keep **assets** beside **NIGHTSHIFT.exe**.
+3. Run **NIGHTSHIFT.exe** and choose **Drive**.
+
+You'll need 64-bit Windows, an x86-64-v2 compatible processor and OpenGL 3.3 graphics. The game starts in borderless fullscreen. If the frame rate drops in heavy rain, try lowering **Road Reflections** from Extreme to Ultra first.
+
+| Driving | Key | Camera and environment | Key |
+| --- | --- | --- | --- |
+| Accelerate | W | Switch view | V |
+| Brake, then hold to reverse | S | Look around | Arrow keys |
+| Steer | A / D | Cycle wipers | J |
+| Handbrake | Space | Headlights / high beams | L / H |
+| Reset car | R | Paint studio | P |
+| Pause / back | Esc | Toggle HUD | F1 |
+
+## Help shape the next build
+
+[Report a bug or share feedback](https://github.com/Amer-alsayed/NIGHTSHIFT/issues/new). For performance reports, include your graphics card, resolution, graphics preset, camera view and average frame rate. A short description of the road conditions helps reproduce the issue.
+
+## Credits and permissions
+
+Developed by **Amer El Sayed**. This repository hosts game media and release downloads. The development source is private.
+
+The [MIT license](LICENSE.txt) applies to the developer's original software and documentation. Third-party assets retain their own terms, including noncommercial and share-alike conditions on certain vehicle models and traffic variants. See the [asset credits](CREDITS.txt), [raylib license](RAYLIB-LICENSE.txt) and [star catalog notice](d3-celestial-LICENSE.txt). This is an independent project unaffiliated with the vehicle manufacturers.

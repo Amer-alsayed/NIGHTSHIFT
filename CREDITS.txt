@@ -1,0 +1,216 @@
+NIGHTSHIFT
+Developed by Amer El Sayed
+
+Third-party credits
+
+BMW M4 Competition M Package by 𝙎𝙍𝙏 𝙋𝙚𝙧𝙛𝙤𝙢𝙖𝙣𝙘𝙚™ (TheRealSRT)
+https://sketchfab.com/3d-models/bmw-m4-competition-m-package-5c0a2dafb1ad408d9fc9eeef9aee531b
+CC BY 4.0 per embedded glTF metadata https://creativecommons.org/licenses/by/4.0/
+Mirror https://github.com/osmanbasar25/bmw-3d-experience/blob/main/assets/models/bmw.glb
+Original GLB retained. Runtime changes to paint, materials, scale, orientation, brake lights, wheel and body animation.
+
+Hochsal Field by Adrian Kubasa (Poly Haven), CC0. https://polyhaven.com/a/hochsal_field
+Processed for daylight reflections and diffuse irradiance by tools/bake_light.py.
+
+Asphalt 02 by Rob Tuytel (Poly Haven), CC0. https://polyhaven.com/a/asphalt_02
+2K color, OpenGL normal and roughness textures in assets/night.
+Original bilingual highway and building graphics generated with tools/signs.ps1.
+
+Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism, Japan
+Tokyo 23 wards 3D city model, Minato-ku building tiles 0, 2 and 127.
+https://plateau.geospatial.jp/main/data/3d-tiles/bldg/13100_tokyo/13103_minato-ku/texture/tileset.json
+https://www.mlit.go.jp/plateau/start-guide/
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Selected geometry transformed to local coordinates, rotated, rearranged and relit.
+Textures resampled and combined into a single atlas. This is a fictional road layout.
+
+Concrete Wall 006 by Charlotte Baglioni and Dario Barresi, Poly Haven, CC0.
+https://polyhaven.com/a/concrete_wall_006
+
+Approaching Storm by Greg Zaal, Poly Haven, CC0.
+https://polyhaven.com/a/approaching_storm
+Upper hemisphere remapped to luminance and packed with procedural lightning.
+
+Concrete Wall 009 by Charlotte Baglioni, Poly Haven, CC0.
+https://polyhaven.com/a/concrete_wall_009
+Packed diffuse luminance and OpenGL normal XY for highway barriers.
+
+Phase 5.6
+Free Game 3D Assets (CC0 1.0). Tokyo building, speed sign and streetlight models.
+Selected components and materials converted, repacked, relit and placed on the fictional highway.
+https://3d.freegameui.net/en/models/japan-road-sign-kit
+https://3d.freegameui.net/en/models/tokyo-streetlight-kit
+https://3d.freegameui.net/en/models/tokyo-commercial-corner-kit
+https://3d.freegameui.net/en/models/tokyo-department-store-building-kit
+https://3d.freegameui.net/en/models/tokyo-highrise-glass-office-tower-kit
+https://3d.freegameui.net/en/models/tokyo-highrise-hotel-tower-kit
+https://3d.freegameui.net/en/models/tokyo-highrise-mixeduse-podium-tower-kit
+https://3d.freegameui.net/en/models/tokyo-midrise-apartment-kit
+https://3d.freegameui.net/en/models/tokyo-office-facade-kit
+https://3d.freegameui.net/en/models/tokyo-tower-condominium-kit
+https://3d.freegameui.net/en/models/tokyo-zakkyo-building-kit
+https://3d.freegameui.net/en/models/town-business-hotel-building
+https://3d.freegameui.net/en/models/town-danchi-apartment-block
+https://3d.freegameui.net/en/models/town-midrise-office-external-stair-building
+
+Tokyo nightview.jpg by ColinMcMillen, released into the public domain.
+https://commons.wikimedia.org/wiki/File:Tokyo_nightview.jpg
+Cropped and rectified Tokyo office elevations for the night shader.
+
+Japanese Road sign (Direction and Exit A) by Widehawk, font by pumpCurry.
+https://commons.wikimedia.org/wiki/File:Japanese_Road_sign_(Direction_and_Exit_A).svg
+Public domain in Japan per Commons. Route 16 destination section cropped for the first gantry.
+
+Concrete Road Barrier 02 by Amal Kumar, Poly Haven, CC0.
+https://polyhaven.com/a/concrete_road_barrier_02
+Reprojected and blended concrete faces with normal channels from Concrete Wall 009.
+
+Phase 5.7 survey sources
+
+Shibuya Station area 750 m x 750 m 3D data, PASCO CORPORATION,
+via 3D City Experience Lab. October 2014 oblique aerial photography.
+https://3dcel.com/opendata/
+https://3dcel.com/download/study01/SizeL.zip
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Extracted road corridors, transformed coordinates and elevations, visibility
+filtered and simplified geometry, repacked photographic textures and relit at night.
+
+Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism, Japan.
+2025 Tokyo Minato-ku buildings and Chiyoda-ku urban facilities.
+https://front.geospatial.jp/plateau_portal_site/
+https://docs.plateauview.mlit.go.jp/datasets/3d-tiles/
+https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/13103-bldg-lod3-latest/tileset.json
+https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/13101-frn-lod3-latest/tileset.json
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Minato tiles 61, 62, 63, 65 and 71. Selected buildings use aerial photography.
+Chiyoda tile 0, frn_7c76c37c-cc59-494c-9e86-10f65cc325c7.
+Adapted scale, alignment, arrangement, textures and night lighting.
+The game is independent of the survey providers.
+
+Offline geometry reduction using meshoptimizer by Arseny Kapoulkine (MIT).
+https://github.com/zeux/meshoptimizer
+
+Audio (assets/audio)
+BMW M4 Competition (S58 3.0L Twin-Turbo Inline-6) real-time physical acoustic engine model (src/audio/S58Engine.h).
+Stunt Rally open-source racing sound assets (tire_squeal_10, water_cont, bump_front1, bump_rear1), GPL/CC0.
+https://github.com/stuntrally/stuntrally
+Car Antilag by modusmogulus, Freesound #797835 (CC0).
+https://freesound.org/s/797835/
+Backfire by JustInvoke, Freesound #446101 (CC BY 4.0).
+https://freesound.org/s/446101/
+Chrysler LHS tire squeal 01 by audible-edge, Freesound #71736 (CC0).
+https://freesound.org/s/71736/
+HEAVY RAIN by jordanielmills, Freesound #107372 (CC0) & RAIN_Heavy Rain Outdoor 01 by KVV_Audio, Freesound #860133 (CC0).
+https://freesound.org/s/107372/ https://freesound.org/s/860133/
+Rain on the roof of car inside 5 by Cinetony, Freesound #672703 (CC0).
+https://freesound.org/s/672703/
+Ambiance_Wind_Strong_Warehouse_Loop by Nox_Sound, Freesound #591664 (CC0).
+https://freesound.org/s/591664/
+Seamless Windtunnel Loop by BaDoink, Freesound #560554 (CC0).
+https://freesound.org/s/560554/
+Thunder recordings by klankbeeld (#323673, CC BY 4.0), CGEffex (#158989, CC BY 4.0), kevp888 (#639273, CC BY 4.0), and TRP (#717907, CC0).
+https://freesound.org/s/323673/ https://freesound.org/s/158989/ https://freesound.org/s/639273/ https://freesound.org/s/717907/
+
+Phase 5.8 foreground models
+Project PLATEAU, Ministry of Land, Infrastructure, Transport and Tourism, Japan.
+Yokohama City 2024, Naka-ku LOD3 building data, tiles 558, 620, 623, 627,
+743, 744, 746 and 747 in data/0. See assets/night/streetfront.json for IDs.
+https://cir.nii.ac.jp/crid/1690585095053506432
+https://api.plateauview.mlit.go.jp/datacatalog/3dtiles/14104-bldg-lod3-latest/tileset.json
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Selected models rotated, scaled, relocated, repacked and relit for this fictional road.
+
+Fir Ridge (night route)
+Poly Haven, CC0. Fir Tree 01 bark and twig diffuse/alpha maps, adapted into a branch atlas for custom tree meshes.
+https://polyhaven.com/a/fir_tree_01
+Forest Ground 01, Rob Tuytel, CC0.
+https://polyhaven.com/a/forrest_ground_01
+
+Fir Ridge roadside materials, CC0 from Poly Haven
+https://polyhaven.com/a/fern_02 (frond diffuse and opacity)
+https://polyhaven.com/a/galvanized_sheet_metal (diffuse, normal, roughness)
+
+Fir Ridge storm sky
+Furry Clouds by Greg Zaal, Poly Haven (CC0), processed as a moving cloud luminance layer.
+https://polyhaven.com/a/furry_clouds
+Hipparcos positions, magnitudes and colour indices via D3-Celestial stars.6.json, Olaf Frohn.
+https://github.com/ofrohn/d3-celestial/blob/master/data/stars.6.json
+Rasterized hemisphere in sky-layers.png. See assets/night/d3-celestial-LICENSE.txt.
+
+Tire recordings, edited for the driving mix
+CarDrifting.wav by DeMarkracy (CC BY 3.0) https://freesound.org/people/DeMarkracy/sounds/70068/
+https://creativecommons.org/licenses/by/3.0/
+Trimmed, filtered and levelled as drift_rubber.wav.
+abrupt stopping car on wet ground.aif by Ermens (CC0) https://freesound.org/people/Ermens/sounds/199525/
+https://creativecommons.org/publicdomain/zero/1.0/
+Trimmed, resampled, filtered and levelled as wet_skid.wav and wet_bite_a/b.wav.
+
+Racer
+Formula Racing Driver by Mint (CC0), seated adaptation with helmet and suit texture
+https://mint.gg/free-3d-models/formula-racing-driver
+Hand Models for Godot XR Tools by Miodrag Sejic / DigitalN8m4r3 (CC0).
+Right glove, normal and occlusion/roughness maps. Mirrored, posed and adapted for the steering wheel.
+https://github.com/GodotVR/godot-xr-tools/tree/master/addons/godot-xr-tools/hands
+https://creativecommons.org/publicdomain/zero/1.0/
+
+Revised driver and gloves
+Helmeted racing suit and sleeves adapted from Motorcycle Racer Character by Mint, CC0
+https://mint.gg/free-3d-models/motorcycle-racer-character
+Hand_Glove_R with Grip 1 and Grip 5 poses and material maps from Godot XR Tools, CC0
+https://github.com/GodotVR/godot-xr-tools/tree/master/addons/godot-xr-tools/hands
+
+Cabin materials
+Fabric Leather 01, Poly Haven (CC0). OpenGL normal and ARM maps repacked at load.
+https://polyhaven.com/a/fabric_leather_01
+Glove intermediate curl adapted from the Godot XR Tools Grip 3 pose (CC0).
+
+Bi Stretch fabric normal map by Poly Haven (CC0), driver suit and gloves.
+https://polyhaven.com/a/bi_stretch
+
+race driver by BELAZ (https://sketchfab.com/asset_for_games)
+https://sketchfab.com/3d-models/race-driver-e4e97df9865d466c8359fbb23e757308
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Helmet, suit and boots adapted for seated animation, remapped textures and charcoal shading.
+
+Glove Rigged by Masterbauer (https://sketchfab.com/Masterbauer)
+https://sketchfab.com/3d-models/glove-rigged-a88b04f21b0c4ec98818bf2e9ae36e5d
+CC BY 4.0 https://creativecommons.org/licenses/by/4.0/
+Mirrored, reposed for steering, fitted to the rim and given new leather materials.
+
+Glove leather diffuse, OpenGL normal and ARM maps from Fabric Leather 01, Poly Haven (CC0).
+https://polyhaven.com/a/fabric_leather_01
+Recolored to charcoal with a matte finish in the driver shader.
+
+Cockpit grip geometry adapted from Person driving, seated car driver, casual (body type A), Innerscene, CC0.
+https://www.innerscene.com/tools/library/3d-parts/person-driving-seated-car-driver-casual-body-type-a-17524af0
+Hand extracted, fitted to the M4, mirrored, shaded as gloves and given release poses.
+
+Additional vehicles
+
+Porsche 911 GT3 RS Weissach
+VTDAT23 (https://sketchfab.com/VTDAT23)
+https://sketchfab.com/3d-models/porsche-911-gt3-rs-weissach-549c25c48c474274be5373f1f2fe20a8
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Adapted scale, shading, mesh groups, steering and wheel animation.
+
+Lamborghini Aventador SVJ Roadster
+VTDAT23 (https://sketchfab.com/VTDAT23)
+https://sketchfab.com/3d-models/lamborghini-aventador-svj-roadster-2b841cb8212c4cfea2a05a05bda35873
+CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+Adapted scale, shading, mesh groups, steering and wheel animation.
+
+Urus Absolut™️
+SDC PERFORMANCE™️ (https://sketchfab.com/3Duae)
+https://sketchfab.com/3d-models/urus-absoluttm-914bbca2f7f54783a00062a695bae0ea
+CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)
+Adapted scale, shading, mesh groups, steering and wheel animation.
+
+Ferrari Daytona SP3 | www.vecarz.com
+vecarz (https://sketchfab.com/heynic)
+https://sketchfab.com/3d-models/ferrari-daytona-sp3-wwwvecarzcom-0e2db7979f52452f8705e3ae2068e99d
+CC-BY-NC-SA-4.0 (http://creativecommons.org/licenses/by-nc-sa/4.0/)
+Adapted scale, shading, mesh groups, steering and wheel animation.
+
+Traffic models
+The two traffic detail levels for each vehicle are derived from the five credited garage models. Adaptations include mesh simplification, baked vertex colors, animated wheels and lamp materials. The respective model licenses above apply to these derivatives, including CC BY-NC-SA 4.0 for the Daytona SP3.
+Mesh simplification during asset preparation uses meshoptimizer by Arseny Kapoulkine (MIT).
