@@ -2,11 +2,11 @@
 
 # NIGHTSHIFT
 
-[![A low tracking shot, an exhaust flare and a lightning strike on the expressway](media/midnight.gif)](media/nightshift.mp4)
+[![High speed rainy night driving, close passes, cockpit transition and lightning](media/through-the-storm.gif)](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc4/through-the-storm.mp4)
 
 ![A fork of lightning above the M4 reflected across the wet highway](media/strike.png)
 
-**A midnight drive through a thunderstorm.**
+**High speed passes through a rainy night, with cockpit transitions and lightning.**
 
 [**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc4/NIGHTSHIFT-1.0.0-rc4-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc4)
 
