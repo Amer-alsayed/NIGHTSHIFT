@@ -8,13 +8,13 @@
 
 **A midnight drive through a thunderstorm.**
 
-[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc2/NIGHTSHIFT-1.0.0-rc2-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc2)
+[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc3/NIGHTSHIFT-1.0.0-rc3-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc3)
 
 *Windows x64 · Free release candidate · Developed by [Amer El Sayed](https://github.com/Amer-alsayed)*
 
 </div>
 
-**New in RC2** · Try the GT wheel and animated driver in cockpit view. Press **I** to inspect the driver and footwork. Check live GPU memory use in **Settings → Graphics**.
+**New in RC3** · Orange streetlights illuminate the wet expressway, and amber LED signs mark the bends ahead. The camera flare has been removed for a clearer view in the rain.
 
 ## Drive into the storm
 
@@ -44,7 +44,7 @@ Press **P** to open the paint studio. Start with a swatch, adjust the hue, and d
 
 ## Start driving
 
-1. Download **NIGHTSHIFT-1.0.0-rc2-Windows-x64.zip** from [Releases](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc2). GitHub's automatic source archives contain this showcase only.
+1. Download **NIGHTSHIFT-1.0.0-rc3-Windows-x64.zip** from [Releases](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc3). GitHub's automatic source archives contain this showcase only.
 2. Extract the whole folder to a writable location. Keep **assets** beside **NIGHTSHIFT.exe**.
 3. Run **NIGHTSHIFT.exe** and choose **Drive**.
 
