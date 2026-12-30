@@ -1,18 +1,23 @@
 <!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><title>NIGHTSHIFT</title>
-<style>body{margin:0;background:#050608;color:#fafafa;font:600 16px Segoe UI;overflow:hidden}canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);outline:none}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;letter-spacing:.25em}small{color:#ff9433;letter-spacing:.1em}output{position:absolute;top:1em;left:1em;background:#0009}</style>
-<canvas id="canvas" width="1920" height="1080" tabindex="0"></canvas>
 <style>
-aside{background:radial-gradient(ellipse at 50% 66%,#1b1411 0,transparent 55%),#06070a;color:#f3f3f3;z-index:1}
-.boot{width:min(78vw,410px);text-align:left}
-h1{font:italic 900 clamp(26px,7vw,48px)/1 Arial,sans-serif;letter-spacing:.05em;margin:0 0 32px}
-h1 i{color:#ff852d}
-.track{height:3px;background:#323033;overflow:hidden}
-#fill{display:block;height:100%;background:#ff852d;transform-origin:left;transform:scaleX(.01);transition:transform .35s}
-.status{display:flex;align-items:center;justify-content:space-between;margin-top:15px;letter-spacing:.1em;font:600 12px 'Segoe UI',sans-serif}
-small{font-size:12px;text-transform:uppercase;color:#dad8d6}
-#percent{color:#ff9433;font-variant-numeric:tabular-nums}
-button{background:#ff852d;border:none;font-weight:bold;padding:12px 20px;cursor:pointer;margin-top:20px}
-</style><aside><div class="boot"><h1>NIGHT<i>SHIFT</i></h1><div class="track"><span id="fill"></span></div><div class="status"><small role="status">Starting engine</small><span id="percent">1%</span></div><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
+:root{color-scheme:dark;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:#030405;color:#f5f6f7;overflow:hidden}
+canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);outline:none}
+aside{position:absolute;inset:0;display:grid;place-items:center;background:#030405;z-index:1}
+.boot{width:min(86vw,360px);display:flex;flex-direction:column;align-items:center;text-align:center}
+h1{margin:0 0 44px;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(31px,5vw,44px);font-weight:800;font-style:italic;letter-spacing:-.055em;line-height:1}
+h1 span:first-child{color:#f3f4f5}
+h1 span:last-child{color:#ff8b35}
+.spinner{--progress:4deg;position:relative;width:78px;height:78px;display:grid;place-items:center;margin-bottom:25px;border-radius:50%;background:conic-gradient(from -90deg,#ff8b35 var(--progress),#303236 var(--progress),#303236 360deg);animation:turn 1.2s linear infinite}
+.spinner:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#030405}
+.spinner:after{content:"";position:absolute;top:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#ffe1c4;box-shadow:0 0 9px #ff8b35}
+#percent{position:relative;z-index:1;font-size:14px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums;color:#f2f2f3}
+small{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#a6a8ac}
+button{margin-top:18px;padding:9px 15px;border:1px solid #45474b;background:transparent;color:#ddd;font:600 11px system-ui,sans-serif;letter-spacing:.11em;cursor:pointer}
+@keyframes turn{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){.spinner{animation-duration:4s}}
+</style><aside><div class="boot"><h1><span>NIGHT</span><span>SHIFT</span></h1><div class="spinner" aria-hidden="true"><span id="percent">1%</span></div><small role="status">Starting engine</small><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
 <script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
 const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
 let stopped=false,level=1;
@@ -20,7 +25,7 @@ function progress(text,n){
  if(stopped||window.running)return;
  level=Math.max(level,Math.min(100,Math.round(n)));
  label.textContent=text;
- document.querySelector('#fill').style.transform='scaleX('+level/100+')';
+ document.querySelector('.spinner').style.setProperty('--progress',(level*3.6)+'deg');
  document.querySelector('#percent').textContent=level+'%';
 }
 const failed=e=>{stopped=true;label.textContent=String(e);document.querySelector('button').hidden=false;console.error(e)};
