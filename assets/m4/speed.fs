@@ -33,8 +33,13 @@ void main(){
     flow*=mix(.08,1.22,peripheral)*sky;
     vec2 size=movingWorld!=0?vec2(1920.,1080.):vec2(textureSize(texture0,0));
     float pixels=length(flow*size);
+    // Lengthen the existing shutter only at the fast-moving side verges.
+    // Keep the original tap budget, focus point and sky attenuation.
+    float rush=smoothstep(36.,68.,velocity.z)*smoothstep(.42,.93,abs(screen.x))
+               *(1.-smoothstep(.24,.56,elevation))*smoothstep(.9,4.,pixels);
+    flow*=1.+.32*rush;
     float limit=size.y*.062;
-    flow*=min(1.,limit/max(.001,pixels));
+    flow*=min(1.,limit/max(.001,pixels*(1.+.32*rush)));
     vec3 center=textureLod(texture0,uv,0.).rgb;
     if(movingWorld!=0 && pixels<2.6){
         // Recover fine contrast around the focus point without sharpening trails.

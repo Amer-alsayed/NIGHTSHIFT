@@ -87,6 +87,8 @@ uniform vec4 motion;
 uniform vec3 paintColor,paintSettings; // sRGB, then reflection / matte / metallic
 uniform float rainTime,faceScale;
 uniform vec3 probeCenter;
+uniform vec2 faceShift[6];
+uniform float paintMotion;
 uniform int part,tintOnly,cabin,carIndex,replaceWheel;
 uniform float braking,engineRPM;
 
@@ -125,7 +127,16 @@ vec3 probe(vec3 d,float lod){
         // Reproject nearby pavement from the shaded panel to the capture origin.
         float reach=min(27.,max(.08,world.y)/max(.001,-d.y));
         d=normalize(world-probeCenter+reach*d);
+        // Sample from the actual capture origin. Fade the correction near
+        // shared borders and overhead sky where a finite depth is misleading.
         vec3 a=abs(d);
+        int index=a.x>=max(a.y,a.z)?(d.x>0.?0:1):a.z>=a.y?(d.z>0.?2:3):(d.y>0.?4:5);
+        vec2 travel=faceShift[index];
+        float major=max(a.x,max(a.y,a.z));
+        float second=max(min(a.x,a.y),min(max(a.x,a.y),a.z));
+        float correction=smoothstep(0.,.18,major-second)*(1.-smoothstep(.24,.85,d.y));
+        d.xz+=travel*(correction/max(12.,reach));
+        a=abs(d);
         vec2 face;vec2 coord;
         if(a.x>=max(a.y,a.z)){
             face=d.x>0.?vec2(0,0):vec2(1,0);
@@ -137,8 +148,13 @@ vec3 probe(vec3 d,float lod){
             face=d.y>0.?vec2(1,1):vec2(2,1);
             coord=vec2(sign(d.y)*d.x,d.z)/a.y;
         }
+        // The Browser atlas has half the linear resolution of Extreme.
+        // Offset part of that mip difference, retaining filtering on clearcoat.
+        float atlasWidth=float(textureSize(field,0).x);
         float level=clamp(lod*.72,.15,5.);
-        float margin=exp2(ceil(level))*1.5/float(textureSize(field,0).x);
+        if(atlasWidth==1152.)level-=min(.72,max(0.,level-.15)*.55);
+        level+=.40*paintMotion*max(0.,1.-level*.25);
+        float margin=exp2(ceil(level))*1.5/atlasWidth;
         vec2 st=(face+clamp(coord*(.5/faceScale)+.5,margin,1.-margin))/vec2(3,2);
         vec3 sampleColor=textureLod(field,st,level).rgb;
         vec3 lin=sampleColor*sampleColor*1.65;

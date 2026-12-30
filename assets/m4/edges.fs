@@ -23,16 +23,23 @@ vec3 filterEdges(){
     float low=min(m,min(min(a,b),min(d,e))),high=max(m,max(max(a,b),max(d,e)));
     vec3 axial=(readPixel(p+vec2(stepUV.x,0.))+readPixel(p-vec2(stepUV.x,0.))+
                 readPixel(p+vec2(0.,stepUV.y))+readPixel(p-vec2(0.,stepUV.y)))*.25;
-    float subpixel=smoothstep(.025,.23,abs(m-luma(axial)));
-    vec3 res=mix(c,axial,.31*subpixel);
-    if(high-low<max(.023,high*.068))return res;
+    // Reuse the AA neighborhood for bounded luminance recovery. Exclude
+    // black noise, isolated highlights and high-contrast silhouettes.
+    float detail=m-luma(axial);
+    float subpixel=smoothstep(.025,.23,abs(detail));
+    float span=max(high-low,abs(detail)*2.);
+    float recovery=.38*smoothstep(.025,.15,m)*(1.-smoothstep(.035,.15,span));
+    float lift=clamp(detail,-.020,.020)*recovery;
+    if(high-low<max(.023,high*.068))return mix(c,axial,.31*subpixel)+lift;
     vec2 dir=vec2(d+e-a-b,a+d-b-e);
     float scale=min(abs(dir.x),abs(dir.y))+max(.008,(a+b+d+e)*.03125);
     dir=clamp(dir/scale,-6.,6.)*stepUV;
     vec3 inner=.5*(readPixel(p-dir/6.)+readPixel(p+dir/6.));
     vec3 outer=.5*inner+.25*(readPixel(p-dir*.5)+readPixel(p+dir*.5));
     float y=luma(outer);
-    return mix(mix(c,(y<low||y>high)?inner:outer,.89),axial,.24*subpixel);
+    // Preserve material grain on soft gradients, keep full AA on hard edges.
+    float edgeWeight=mix(.46,.89,smoothstep(.023,.125,span));
+    return mix(mix(c,(y<low||y>high)?inner:outer,edgeWeight),axial,.24*subpixel)+lift;
 }
 
 // Unity-slope nocturnal AgX curve: NEVER lifts dark night shadows while rolling bright HDR

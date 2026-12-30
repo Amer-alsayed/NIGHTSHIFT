@@ -65,6 +65,7 @@ float canopyLight(vec3 point){
 uniform sampler2D beamDepth,skyLayers;
 uniform vec3 eye;
 uniform vec4 car;
+uniform float roadMotion;
 uniform vec2 resolution,fadeLimits;
 uniform vec3 flashOutlet;
 uniform float time,brake,pop,windTravel;
@@ -298,16 +299,20 @@ vec3 asphalt(float dist,vec2 rel){
  // Crisp crushed-quartz mineral micro-sparkle inside headlight cones (subtle tactile stone detail!).
  float mineralSpark=pow(clamp(fineGrit,0.,1.),6.)*(1.-water*.85)*fineFade;
  for(int j=-1;j<=1;j+=2){
-   if(headlights>0 && rel.y>frontLamp.z){
+   // Outside the projector range the beam fade is exactly zero.
+   float lampZ=localPoint.z-frontLamp.z;
+   if(headlights>0 && rel.y>frontLamp.z && lampZ>.04 && lampZ<reach()){
      vec3 L;
      vec3 beam=beamAt(localPoint,float(j),L);
      light+=beam*(.30+1.10*max(0.,dot(n,L)));
      float sp=specular(n,v,L,max(.22,gloss),.032);
-     float gritGlint=mineralSpark*specular(normalize(n+vec3(fineSlope.x,0.,-fineSlope.y)*.55),v,L,.16,.04)*1.35;
+     float gritGlint=mineralSpark>0.?mineralSpark*specular(normalize(n+vec3(fineSlope.x,0.,-fineSlope.y)*.55),v,L,.16,.04)*1.35:0.;
      spec+=beam*(min(.52,sp)+min(.35,gritGlint));
    }
    vec3 offset=localPoint-rearLamp*vec3(float(j),1.,1.);
    
+   // Behind the rear light plane only. Skip the zero-power GGX lobe.
+   if(offset.z>=-.04 || (headlights==0 && brake==0.))continue;
    float red=rearPower(offset);
    light+=redLED*red;
    vec3 rearDir=normalize(vec3(-offset.x*car.w-offset.z*car.z,-offset.y,-offset.x*car.z+offset.z*car.w));
@@ -362,13 +367,28 @@ vec3 asphalt(float dist,vec2 rel){
  if(pass==0 && water>.01){
    vec2 screen=gl_FragCoord.xy/resolution;
    screen.y=1.-screen.y;
-   screen+=slope*vec2(.015,.036)*min(1.,15./dist);
+   // Keep the reflected image coherent on pooled water. Preserve the
+   // moving raindrop waves separately from the stone underneath.
+   float stoneWarp=extremeGfx<0?1.-.32*water*water*fineFade:1.;
+   screen+=slope*vec2(.015,.036)*min(1.,15./dist)*stoneWarp;
    screen+=vec2(dot(wave,car.wz),dot(wave,vec2(car.z,-car.w)))*vec2(.034,.061);
+   // Tighten bilinear reconstruction only on nearby smooth water.
+   // The correction vanishes at texel centers and cell boundaries.
+   if(extremeGfx<0){
+     vec2 dims=vec2(textureSize(mirrorMap,0));
+     vec2 phase=fract(screen*dims-.5);
+     float polish=(1.-smoothstep(.09,.34,gloss))*fineFade;
+     screen+=(phase*(1.-phase)*(2.*phase-1.))*(.45*polish)/dims;
+   }
    vec3 refl=vec3(0.);
    float channel=0.;
    // Sharp mirror reflections on standing puddles; multi-tap vertical blur for satin wet asphalt.
    int halfTaps=extremeGfx>0?3:2;
    float tapStep=(extremeGfx!=0?.0024:.0032)*gloss;
+   // Spread the existing wet-surface taps along the reflected optical flow.
+   // Near pavement moves fastest. Leave the distant horizon and markings sharp.
+   vec2 streak=(screen-.5)*vec2(1.,1.55)*roadMotion*
+               smoothstep(.025,.43,abs(screen.y-.5))*.0022;
    // Browser merges the two outer Extreme taps on each side at their
    // weighted centroid, retaining the seven-tap filter's total energy.
    float wSum=0.;
@@ -379,7 +399,7 @@ vec3 asphalt(float dist,vec2 rel){
        wt=i==0?4.:3.;
        if(abs(i)==2)fi*=7./6.;
      }
-     vec2 sampleUV=clamp(screen+vec2(0.,fi*tapStep),vec2(.001),vec2(.999));
+     vec2 sampleUV=clamp(screen+fi*(vec2(0.,tapStep)+streak),vec2(.001),vec2(.999));
      vec4 reflectionTap=textureLod(mirrorMap,sampleUV,0.);
      vec3 tap=min(max(reflectionTap.rgb,vec3(0.)),vec3(3.4));
      channel+=(1.-reflectionTap.a)*wt;
@@ -396,7 +416,7 @@ vec3 asphalt(float dist,vec2 rel){
    if(storm.z>.008)c+=vec3(.49,.79,1.26)*channel*water*water*(.40+1.75*fresnel);
    c+=abs(wave.x+wave.y)*(.006+.036*min(light,vec3(3.5)));
  }
- c+=vec3(1.,.31,.055)*pop*.72*exp(-sq((rel.x-flashOutlet.x)*2.8)-sq((rel.y-flashOutlet.z+.32)*2.2));
+ if(pop>0.)c+=vec3(1.,.31,.055)*pop*.72*exp(-sq((rel.x-flashOutlet.x)*2.8)-sq((rel.y-flashOutlet.z+.32)*2.2));
  // Dual-lobe ground contact Ambient Occlusion: tight deep underbody shadow + soft ambient penumbra.
  float shadow=length(max(abs(rel)-vec2(.74,2.05),0.));
  float tightAO=mix(.06,1.,smoothstep(0.,.52,shadow));
@@ -765,14 +785,14 @@ void main(){
        if(fadeOut>0. && ign(gl_FragCoord.xy)<fadeOut)discard;
      }else if(kind!=27){
        float tMax=max(120.,fadeLimits.x);
-       float edgeFade=smoothstep(tMax-75.,tMax-8.,dist);
+       float edgeFade=smoothstep(tMax-min(140.,tMax*.30),tMax-8.,dist);
        if(edgeFade>.99 || (edgeFade>0. && ign(gl_FragCoord.xy)<edgeFade))discard;
      }
    }
    vec3 surface;
    float wetGlint=0.;
    if(kind==25||kind==28){
-     vec4 branch=texture(texture0,vec2(uv.x,(uv.y+float(kind==28))*.5),-.93);
+     vec4 branch=texture(texture0,vec2(uv.x,(uv.y+float(kind==28))*.5),mix(-.93,-.24,smoothstep(48.,155.,dist)));
      if(branch.a<mix(.565,.29,smoothstep(14.,85.,dist)))discard;
      // Fine wet-needle color micro-variation and raindrop specular glint.
      float microVar=pass==0?(.90+.20*noise2(pos.xz*2.3+pos.y*1.7)):1.;
@@ -872,7 +892,7 @@ void main(){
      }
    }
    // Storm lightning illuminates the wet conifer canopy with crisp natural contrast (not overblown mint).
-   float stormSss=isFoliage?pow(max(0.,dot(dir,normalize(vec3(storm.x,.42,storm.y)))),3.)*.36:0.;
+   float stormSss=storm.z>0. && isFoliage?pow(max(0.,dot(dir,normalize(vec3(storm.x,.42,storm.y)))),3.)*.36:0.;
    light+=vec3(.56,.74,.98)*storm.z*(.36+.78*canopy+stormSss);
    c=aces(surface*light*1.12);
    // Unified smooth height-stratified atmosphere & volumetric shafts so treeline merges seamlessly into road mist.

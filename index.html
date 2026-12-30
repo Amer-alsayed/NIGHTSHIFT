@@ -16,12 +16,15 @@ h1 span:last-child{color:#f3f4f5}
 small{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#a6a8ac}
 button{margin-top:18px;padding:9px 15px;border:1px solid #45474b;background:transparent;color:#ddd;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.11em;cursor:pointer}
 @keyframes turn{to{transform:rotate(360deg)}}
+output{position:fixed;top:12px;left:12px;color:white;background:#000a;font:12px/1.5 monospace;pointer-events:none;padding:4px 8px}
+output:empty{display:none}
 </style><canvas id="canvas" width="1920" height="1080" tabindex="0"></canvas><aside><div class="boot"><h1><span>NIGHT</span><span>SHIFT</span></h1><div class="spinner" aria-hidden="true"><span id="percent">1%</span></div><small role="status">Starting engine</small><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
 <script>const nativeMatchMedia=window.matchMedia?.bind(window);window.matchMedia=function(query){const media=nativeMatchMedia?nativeMatchMedia(query):{matches:false};if(!media.addEventListener)media.addEventListener=function(type,fn){if(type==="change")media.addListener?.(fn)};return media};</script><script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
 const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
 let stopped=false,level=1;
 function progress(text,n){
  if(stopped||window.running)return;
+ if(label.textContent===text && level===Math.round(n))return;
  level=Math.max(level,Math.min(100,Math.round(n)));
  label.textContent=text;
  document.querySelector('.spinner').style.setProperty('--progress',(level*3.6)+'deg');
@@ -48,7 +51,76 @@ let last=0,count=0;
 let ctx,node;
 function resumeSound(){if(ctx?.state==='suspended')ctx.resume()}
 for(const event of ['pointerdown','keydown'])addEventListener(event,resumeSound);
-var Module={canvas:surface,progress,
+function createPacer(){
+ const options=new URLSearchParams(location.search);
+
+ const keys=['KeyA','KeyD','KeyW','KeyS','Space'],down=new Map(),ticks=new Uint8Array(5);
+ const fences=[],intervals=[];
+ let due=0,period=0,previous=0,active=false,skips=0,lastKey=0,keyAge=0;
+ function reset(){down.clear();ticks.fill(0);previous=due=lastKey=keyAge=0;intervals.length=0;active=false}
+ addEventListener('blur',reset);
+ document.addEventListener('visibilitychange',reset);
+ addEventListener('keydown',e=>{
+   if(!active||e.repeat||!keys.includes(e.code))return;
+   down.set(e.code,e.timeStamp);lastKey=e.timeStamp;
+ },true);
+ addEventListener('keyup',e=>{
+   const start=down.get(e.code);
+   if(start===undefined)return;
+   const i=keys.indexOf(e.code);
+   ticks[i]=Math.min(48,ticks[i]+Math.max(1,Math.round((e.timeStamp-start)*.6)));
+   down.delete(e.code);
+ },true);
+ return {
+  begin(gl,limit){
+   if(!active)return true;
+   while(fences.length){
+    const state=gl.clientWaitSync(fences[0],0,0);
+    if(state===gl.TIMEOUT_EXPIRED)break;
+    gl.deleteSync(fences.shift());
+   }
+   // Keep CPU and GPU overlapped, but never submit a third unfinished frame.
+   if(fences.length>=2){skips++;return false}
+   const now=document.timeline?.currentTime??performance.now();
+   const hz=options.has('pace30')?30:limit;
+   const step=hz?1000/hz:0;
+   if(step!==period){period=step;due=0}
+   if(step && now+.5<due)return false;
+   if(step)due=(!due||now-due>=step?now:due)+step;
+   return true;
+  },
+  consume(driving){
+   let mask=0;
+   if(driving)for(let i=0;i<5;i++)mask|=ticks[i]<<(6*i);
+   ticks.fill(0);down.clear();
+   return mask;
+  },
+  end(gl,driving){
+   if(!driving){
+    while(fences.length)gl.deleteSync(fences.shift());
+    if(active)reset();
+    return;
+   }
+   active=true;
+   const fence=gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE,0);
+   if(fence)fences.push(fence);
+   const now=performance.now();
+   if(previous)intervals.push(now-previous);
+   previous=now;
+   if(lastKey){keyAge=now-lastKey;lastKey=0}
+  },
+  report(){
+   intervals.sort((a,b)=>a-b);
+   const p95=intervals[Math.floor(intervals.length*.95)]||0;
+   intervals.length=0;
+   const info={p95,skips,keyAge};skips=0;
+   return info;
+  }
+ };
+}
+const release='rush1';
+const assetURL=p=>new URL(p+(/\.(fs|vs)$/.test(p)?'?v='+release:''),location.href);
+var Module={locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:surface,progress,pacer:createPacer(),
  stopSound(){node?.disconnect();ctx?.close()},
  async startSound(control,samples){
   try{
@@ -101,7 +173,11 @@ var Module={canvas:surface,progress,
  count++;
  if(t-last>=1000){
  window.stats={fps:Math.round(count*1000/(t-last)),driving,kph,preset};
- if(location.search.includes('fps'))meter.textContent=stats.fps+' FPS';
+ if(Module.pacer)Object.assign(stats,Module.pacer.report());
+ if(location.search.includes('fps')){
+  meter.textContent=stats.fps+' FPS';
+  if(Module.pacer && driving)meter.textContent+='  |  P95 '+stats.p95.toFixed(1)+' ms  |  Key to submit '+(stats.keyAge?stats.keyAge.toFixed(0)+' ms':'â€”');
+ }
  last=t;count=0;
  }
  },
@@ -135,7 +211,7 @@ var Module={canvas:surface,progress,
  ],
  [
   "assets/m4/m4.fs",
-  48972
+  49890
  ],
  [
   "assets/m4/field.png",
@@ -259,7 +335,7 @@ var Module={canvas:surface,progress,
  ],
  [
   "assets/night/world.fs",
-  45406
+  46676
  ],
  [
   "assets/night/beam-depth.fs",
@@ -471,11 +547,11 @@ var Module={canvas:surface,progress,
  ],
  [
   "assets/m4/speed.fs",
-  3960
+  4303
  ],
  [
   "assets/m4/edges.fs",
-  8780
+  9268
  ],
  [
   "assets/m4/halo.fs",
@@ -517,20 +593,31 @@ var Module={canvas:surface,progress,
   "assets/fonts/Inter.ttf",
   876576
  ],
- ["assets/fonts/Inter-Regular.ttf", 341396],
- ["assets/fonts/Inter-SemiBold.ttf", 342660],
- ["assets/fonts/Inter-Bold.ttf", 343104]
+ [
+  "assets/fonts/Inter-Regular.ttf",
+  341396
+ ],
+ [
+  "assets/fonts/Inter-SemiBold.ttf",
+  342660
+ ],
+ [
+  "assets/fonts/Inter-Bold.ttf",
+  343104
+ ]
 ];
  const total=files.reduce((sum,f)=>sum+f[1],0);
- let done=0;
+ let done=0,lastYield=performance.now();
+ const constrained=navigator.deviceMemory<=4 || navigator.hardwareConcurrency<=4;
+ files.sort((a,b)=>b[1]-a[1]);
  progress('Loading assets',2);
- await Promise.all(Array.from({length:4},async()=>{
+ await Promise.all(Array.from({length:constrained?2:4},async()=>{
   while(files.length && !stopped){
    const [p,size]=files.shift();
    let r;
    for(let attempt=0;attempt<3;attempt++){
     try{
-     r=await fetch(new URL(p,location.href));
+     r=await fetch(assetURL(p));
      if(r.ok)break;
      if(r.status<500)break;
     }catch(e){if(attempt===2)throw e}
@@ -540,6 +627,7 @@ var Module={canvas:surface,progress,
    const data=new Uint8Array(await r.arrayBuffer()),i=p.lastIndexOf('/'),dir='/'+p.slice(0,i);
    Module.FS.mkdirTree(dir);
    Module.FS.createDataFile(dir,p.slice(i+1),data,true,true,true);
+   if(performance.now()-lastYield>7){lastYield=performance.now();await new Promise(requestAnimationFrame)}
    done+=size;
    progress('Loading assets',2+26*done/total);
   }
@@ -554,5 +642,15 @@ var Module={canvas:surface,progress,
  Module.callMain([]);
  }catch(e){failed(e)}
  }};
-</script><script src="night.js"></script>
+if(window.crossOriginIsolated){
+ // Overlap the first vehicle download with WASM compilation.
+ const hint=document.createElement('link');
+ hint.rel='preload';hint.as='fetch';hint.crossOrigin='anonymous';
+ hint.href=assetURL('assets/m4/m4.glb');document.head.append(hint);
+ const runtime=document.createElement('script');
+ runtime.src='night.js?v='+release;
+ runtime.onerror=()=>failed('Engine download failed');
+ document.head.append(runtime);
+}
+</script>
 
