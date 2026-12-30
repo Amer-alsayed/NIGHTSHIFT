@@ -8,7 +8,7 @@
 
 **High speed passes through a rainy night, with cockpit transitions and lightning.**
 
-[**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc4/NIGHTSHIFT-1.0.0-rc4-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc4)
+[**Play in your browser**](https://amer-alsayed.github.io/NIGHTSHIFT/) · [**Download for Windows x64**](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc4/NIGHTSHIFT-1.0.0-rc4-Windows-x64.zip) · [Watch the teaser in 1080p](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/download/v1.0.0-rc1/nightshift.mp4) · [Release notes](https://github.com/Amer-alsayed/NIGHTSHIFT/releases/tag/v1.0.0-rc4)
 
 *Windows x64 · Free release candidate · Developed by [Amer El Sayed](https://github.com/Amer-alsayed)*
 
@@ -71,5 +71,5 @@ The [MIT license](LICENSE.txt) applies to the developer's original software and 
 
 ## Play in your browser
 
-Try the rainy night driving game in a modern desktop browser. Open the browser folder after GitHub Pages deploys the site. The browser version runs at 1080p with the Browser graphics preset and keyboard controls.
+Try the rainy night driving game now: [**Launch NIGHTSHIFT in your browser**](https://amer-alsayed.github.io/NIGHTSHIFT/). Use a modern desktop browser with WebGL 2 support; the game runs at 1080p with the Browser graphics preset and keyboard controls.
 
