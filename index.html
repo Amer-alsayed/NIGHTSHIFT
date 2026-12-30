@@ -6,9 +6,9 @@ body{margin:0;background:#030405;color:#f5f6f7;overflow:hidden}
 canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);outline:none}
 aside{position:absolute;inset:0;display:grid;place-items:center;background:#030405;z-index:1}
 .boot{width:min(86vw,360px);display:flex;flex-direction:column;align-items:center;text-align:center}
-h1{margin:0 0 44px;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(31px,5vw,44px);font-weight:800;font-style:italic;letter-spacing:-.055em;line-height:1}
+h1{margin:0 0 44px;font-family:system-ui,"Segoe UI",Tahoma,Arial,sans-serif;font-size:clamp(31px,5vw,44px);font-weight:750;font-style:normal;letter-spacing:.045em;line-height:1}
 h1 span:first-child{color:#f3f4f5}
-h1 span:last-child{color:#ff8b35}
+h1 span:last-child{color:#f3f4f5}
 .spinner{--progress:4deg;position:relative;width:78px;height:78px;display:grid;place-items:center;margin-bottom:25px;border-radius:50%;background:conic-gradient(from -90deg,#ff8b35 var(--progress),#303236 var(--progress),#303236 360deg)}
 .spinner:before{content:"";position:absolute;inset:3px;border-radius:50%;background:#030405}
 .spinner:after{content:"";position:absolute;top:3px;left:calc(50% - 2px);width:4px;height:4px;border-radius:50%;background:#ffe1c4;box-shadow:0 0 9px #ff8b35;animation:turn 1.2s linear infinite}
@@ -18,7 +18,7 @@ button{margin-top:18px;padding:9px 15px;border:1px solid #45474b;background:tran
 @keyframes turn{to{transform:rotate(360deg)}}
 @media(prefers-reduced-motion:reduce){.spinner:after{animation-duration:4s}}
 </style><aside><div class="boot"><h1><span>NIGHT</span><span>SHIFT</span></h1><div class="spinner" aria-hidden="true"><span id="percent">1%</span></div><small role="status">Starting engine</small><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
-<script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
+<script>if(window.MediaQueryList&&!MediaQueryList.prototype.addEventListener)MediaQueryList.prototype.addEventListener=function(type,fn){if(type==="change")this.addListener(fn)};</script><script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
 const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
 let stopped=false,level=1;
 function progress(text,n){
