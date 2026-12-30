@@ -68,3 +68,8 @@ You'll need 64-bit Windows, an x86-64-v2 compatible processor and OpenGL 3.3 gra
 Developed by **Amer El Sayed**. This repository hosts game media and release downloads. The development source is private.
 
 The [MIT license](LICENSE.txt) applies to the developer's original software and documentation. Third-party assets retain their own terms, including noncommercial and share-alike conditions on certain vehicle models and traffic variants. See the [asset credits](CREDITS.txt), [raylib license](RAYLIB-LICENSE.txt) and [star catalog notice](d3-celestial-LICENSE.txt). This is an independent project unaffiliated with the vehicle manufacturers.
+
+## Play in your browser
+
+Try the rainy night driving game in a modern desktop browser. Open the browser folder after GitHub Pages deploys the site. The browser version runs at 1080p with the Browser graphics preset and keyboard controls.
+
