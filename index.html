@@ -1,0 +1,563 @@
+<!doctype html><meta charset=utf-8><link rel="icon" href="data:,"><title>NIGHTSHIFT</title>
+<style>body{margin:0;background:#050608;color:#fafafa;font:600 16px Segoe UI;overflow:hidden}canvas{position:absolute;inset:0;margin:auto;width:min(100vw,177.777778vh);height:min(100vh,56.25vw);outline:none}aside{position:absolute;inset:0;display:grid;place-content:center;text-align:center;letter-spacing:.25em}small{color:#ff9433;letter-spacing:.1em}output{position:absolute;top:1em;left:1em;background:#0009}</style>
+<canvas id="canvas" width="1920" height="1080" tabindex="0"></canvas>
+<style>
+aside{background:radial-gradient(ellipse at 50% 66%,#1b1411 0,transparent 55%),#06070a;color:#f3f3f3;z-index:1}
+.boot{width:min(78vw,410px);text-align:left}
+h1{font:italic 900 clamp(26px,7vw,48px)/1 Arial,sans-serif;letter-spacing:.05em;margin:0 0 32px}
+h1 i{color:#ff852d}
+.track{height:3px;background:#323033;overflow:hidden}
+#fill{display:block;height:100%;background:#ff852d;transform-origin:left;transform:scaleX(.01);transition:transform .35s}
+.status{display:flex;align-items:center;justify-content:space-between;margin-top:15px;letter-spacing:.1em;font:600 12px 'Segoe UI',sans-serif}
+small{font-size:12px;text-transform:uppercase;color:#dad8d6}
+#percent{color:#ff9433;font-variant-numeric:tabular-nums}
+button{background:#ff852d;border:none;font-weight:bold;padding:12px 20px;cursor:pointer;margin-top:20px}
+</style><aside><div class="boot"><h1>NIGHT<i>SHIFT</i></h1><div class="track"><span id="fill"></span></div><div class="status"><small role="status">Starting engine</small><span id="percent">1%</span></div><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
+<script>
+const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
+let stopped=false,level=1;
+function progress(text,n){
+ if(stopped||window.running)return;
+ level=Math.max(level,Math.min(100,Math.round(n)));
+ label.textContent=text;
+ document.querySelector('#fill').style.transform='scaleX('+level/100+')';
+ document.querySelector('#percent').textContent=level+'%';
+}
+const failed=e=>{stopped=true;label.textContent=String(e);document.querySelector('button').hidden=false;console.error(e)};
+window.addEventListener('error',e=>failed(e.message))
+surface.oncontextmenu=e=>e.preventDefault();
+const fullscreen=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+surface.ondblclick=fullscreen;
+const configs=['settings','traffic','paint','paint-911','paint-sp3','paint-svj','paint-urus'].map(n=>'/'+n+'.cfg');
+function syncSettings(){
+ if(!window.running)return;
+ for(let f of configs)try{
+  if(Module.FS.analyzePath(f).exists){
+   const value=Module.FS.readFile(f,{encoding:'utf8'});
+   if(localStorage.getItem('night'+f)!==value)localStorage.setItem('night'+f,value);
+  }
+ }catch{}
+}
+window.addEventListener('pagehide',syncSettings);
+setInterval(syncSettings,2500);
+let last=0,count=0;
+let ctx,node;
+function resumeSound(){if(ctx?.state==='suspended')ctx.resume()}
+for(const event of ['pointerdown','keydown'])addEventListener(event,resumeSound);
+var Module={canvas:surface,progress,
+ stopSound(){node?.disconnect();ctx?.close()},
+ async startSound(control,samples){
+  try{
+   ctx=new AudioContext({sampleRate:48000,latencyHint:'interactive'});
+   const buffer=Module.HEAPF32.buffer;
+   window.audioCounters=new Int32Array(buffer,control,4);
+   const url=URL.createObjectURL(new Blob([`
+    class Output extends AudioWorkletProcessor{
+     constructor({processorOptions:o}){
+      super();
+      this.c=new Int32Array(o.buffer,o.control,4);
+      this.p=new Int16Array(o.buffer,o.samples,16384);
+      this.primed=false;
+     }
+     process(inputs,outputs){
+      const c=this.c,p=this.p,l=outputs[0][0],r=outputs[0][1];
+      let i=Atomics.load(c,0),n=(Atomics.load(c,1)-i)&8191;
+      if(!this.primed && n<2048)return true;
+      this.primed=true;
+      if(n<l.length){Atomics.add(c,2,1);this.primed=false;return true}
+      let peak=0;
+      for(let j=0;j<l.length;j++){
+       l[j]=p[2*i]/32768;r[j]=p[2*i+1]/32768;
+       peak=Math.max(peak,Math.abs(p[2*i]));
+       i=(i+1)&8191;
+      }
+      Atomics.store(c,3,peak);
+      Atomics.store(c,0,i);Atomics.notify(c,0,1);
+      return true;
+     }
+    }
+    registerProcessor('night-output',Output)
+   `],{type:'text/javascript'}));
+   await ctx.audioWorklet.addModule(url);
+   URL.revokeObjectURL(url);
+   node=new AudioWorkletNode(ctx,'night-output',{numberOfInputs:0,outputChannelCount:[2],processorOptions:{buffer,control,samples}});
+   node.onprocessorerror=()=>console.error('Audio worklet failed');
+   node.connect(ctx.destination);
+   resumeSound();
+  }catch(error){console.error('Audio initialization failed',error)}
+ },
+ print(line){
+  if(location.search.includes('debug'))console.log(line);
+ },noInitialRun:true,failed,fullscreen,onAbort:failed,
+ ready(){progress("Ready",100);document.querySelector('aside').style.display='none';surface.focus();window.running=true},
+ frame(driving,kph,preset){
+ Module.renderCount=(Module.renderCount|0)+1;
+ let t=performance.now();
+ if(!last||window.driving!==driving){last=t;count=0;window.driving=driving}
+ count++;
+ if(t-last>=1000){
+ window.stats={fps:Math.round(count*1000/(t-last)),driving,kph,preset};
+ if(location.search.includes('fps'))meter.textContent=stats.fps+' FPS';
+ last=t;count=0;
+ }
+ },
+ async onRuntimeInitialized(){
+ try{
+ // Only resources used by the playable M4, traffic, driver and expressway.
+ const files=[
+ [
+  "assets/m4/m4.glb",
+  22739084
+ ],
+ [
+  "assets/audio/nightshift_ost.wav",
+  16320044
+ ],
+ [
+  "assets/night/understory.png",
+  7730518
+ ],
+ [
+  "assets/racer/sports-wheel.sdf",
+  6433060
+ ],
+ [
+  "assets/night/zinc.png",
+  5918594
+ ],
+ [
+  "assets/night/nor_gl.jpg",
+  4943950
+ ],
+ [
+  "assets/traffic/sp30.bin",
+  4776744
+ ],
+ [
+  "assets/traffic/urus0.bin",
+  4119780
+ ],
+ [
+  "assets/traffic/rs0.bin",
+  3659544
+ ],
+ [
+  "assets/traffic/m40.bin",
+  3489948
+ ],
+ [
+  "assets/racer/belaz-normal.png",
+  3363158
+ ],
+ [
+  "assets/traffic/svj0.bin",
+  3310020
+ ],
+ [
+  "assets/night/forest-floor.jpg",
+  3077552
+ ],
+ [
+  "assets/night/diff.jpg",
+  3075676
+ ],
+ [
+  "assets/audio/rain_ext.wav",
+  3072044
+ ],
+ [
+  "assets/night/boughs.png",
+  3047819
+ ],
+ [
+  "assets/night/fir-bark.jpg",
+  2839282
+ ],
+ [
+  "assets/audio/rain_int.wav",
+  2688044
+ ],
+ [
+  "assets/racer/free-glove.mesh",
+  2560778
+ ],
+ [
+  "assets/night/sky-layers.png",
+  2500914
+ ],
+ [
+  "assets/audio/thunder_1.wav",
+  2496044
+ ],
+ [
+  "assets/racer/hide.jpg",
+  2467670
+ ],
+ [
+  "assets/audio/thunder_0.wav",
+  2400044
+ ],
+ [
+  "assets/audio/thunder_2.wav",
+  2400044
+ ],
+ [
+  "assets/audio/thunder_3.wav",
+  2400044
+ ],
+ [
+  "assets/m4/field.png",
+  2320636
+ ],
+ [
+  "assets/traffic/sp31.bin",
+  2307312
+ ],
+ [
+  "assets/night/storm.png",
+  2263194
+ ],
+ [
+  "assets/night/rough.jpg",
+  2230457
+ ],
+ [
+  "assets/audio/wet_road.wav",
+  1996844
+ ],
+ [
+  "assets/traffic/urus1.bin",
+  1464120
+ ],
+ [
+  "assets/traffic/m41.bin",
+  1053108
+ ],
+ [
+  "Fonts/seguisb.ttf",
+  974760
+ ],
+ [
+  "Fonts/segoeui.ttf",
+  960076
+ ],
+ [
+  "Fonts/segoeuib.ttf",
+  947364
+ ],
+ [
+  "assets/racer/belaz.jpg",
+  775892
+ ],
+ [
+  "assets/m4/leather_nor_gl.jpg",
+  679548
+ ],
+ [
+  "assets/traffic/rs1.bin",
+  674520
+ ],
+ [
+  "assets/traffic/svj1.bin",
+  652344
+ ],
+ [
+  "assets/racer/weave.jpg",
+  640580
+ ],
+ [
+  "assets/racer/driver-seated.mesh",
+  552320
+ ],
+ [
+  "Fonts/segoeuiz.ttf",
+  542460
+ ],
+ [
+  "assets/m4/visibility.png",
+  441418
+ ],
+ [
+  "assets/racer/sports-wheel.mesh",
+  433676
+ ],
+ [
+  "assets/racer/driver-grip.mesh",
+  345584
+ ],
+ [
+  "assets/audio/eng_low.wav",
+  324258
+ ],
+ [
+  "assets/m4/leather_arm.jpg",
+  309975
+ ],
+ [
+  "assets/audio/eng_decel.wav",
+  308458
+ ],
+ [
+  "assets/audio/eng_high.wav",
+  290542
+ ],
+ [
+  "assets/audio/eng_top.wav",
+  278862
+ ],
+ [
+  "assets/audio/eng_mid.wav",
+  278156
+ ],
+ [
+  "assets/audio/rail_grind.wav",
+  251564
+ ],
+ [
+  "assets/night/bob_gantry.mesh",
+  213252
+ ],
+ [
+  "assets/night/gantry_signs.png",
+  195908
+ ],
+ [
+  "assets/audio/wet_skid.wav",
+  186284
+ ],
+ [
+  "assets/audio/drift_rubber.wav",
+  155564
+ ],
+ [
+  "assets/audio/rail_hit.wav",
+  141740
+ ],
+ [
+  "assets/audio/eng_idle.wav",
+  116530
+ ],
+ [
+  "assets/audio/wet_bite_b.wav",
+  108524
+ ],
+ [
+  "assets/racer/gauntlet.mesh",
+  92552
+ ],
+ [
+  "assets/audio/wet_bite_a.wav",
+  88364
+ ],
+ [
+  "assets/night/bob_lamp.mesh",
+  82452
+ ],
+ [
+  "assets/m4/m4.fs",
+  48972
+ ],
+ [
+  "assets/night/world.fs",
+  45406
+ ],
+ [
+  "assets/racer/wheel.idx",
+  43296
+ ],
+ [
+  "assets/audio/pop_0.wav",
+  34604
+ ],
+ [
+  "assets/audio/pop_1.wav",
+  33644
+ ],
+ [
+  "assets/audio/pop_3.wav",
+  29804
+ ],
+ [
+  "assets/audio/pop_2.wav",
+  28844
+ ],
+ [
+  "assets/racer/bob-glove.fs",
+  28522
+ ],
+ [
+  "assets/night/bob_beacon.mesh",
+  26700
+ ],
+ [
+  "assets/audio/pop_6.wav",
+  25964
+ ],
+ [
+  "assets/audio/pop_7.wav",
+  24044
+ ],
+ [
+  "assets/audio/pop_4.wav",
+  23084
+ ],
+ [
+  "assets/audio/pop_5.wav",
+  22124
+ ],
+ [
+  "assets/audio/bump_0.wav",
+  20280
+ ],
+ [
+  "assets/audio/bump_1.wav",
+  19060
+ ],
+ [
+  "assets/racer/sports-wheel.fs",
+  10357
+ ],
+ [
+  "assets/m4/edges.fs",
+  8780
+ ],
+ [
+  "assets/m4/lens_rain.fs",
+  7944
+ ],
+ [
+  "assets/racer/racer.vs",
+  7857
+ ],
+ [
+  "assets/night/effects.fs",
+  7746
+ ],
+ [
+  "assets/traffic/car.fs",
+  7032
+ ],
+ [
+  "assets/racer/racer.fs",
+  6491
+ ],
+ [
+  "assets/night/props.fs",
+  5446
+ ],
+ [
+  "assets/m4/speed.fs",
+  3960
+ ],
+ [
+  "assets/m4/halo.fs",
+  3518
+ ],
+ [
+  "assets/m4/m4.vs",
+  3493
+ ],
+ [
+  "assets/night/world.vs",
+  2070
+ ],
+ [
+  "assets/m4/irradiance.png",
+  1927
+ ],
+ [
+  "assets/m4/water_drop.fs",
+  1818
+ ],
+ [
+  "assets/traffic/car.vs",
+  1434
+ ],
+ [
+  "assets/m4/ui_blur.fs",
+  1050
+ ],
+ [
+  "assets/racer/bob-glove.vs",
+  893
+ ],
+ [
+  "assets/m4/water_film.fs",
+  857
+ ],
+ [
+  "assets/m4/water_trail.fs",
+  833
+ ],
+ [
+  "assets/night/props.vs",
+  781
+ ],
+ [
+  "assets/racer/sports-wheel.vs",
+  521
+ ],
+ [
+  "assets/m4/water_drop.vs",
+  517
+ ],
+ [
+  "assets/night/beam-depth.fs",
+  502
+ ],
+ [
+  "assets/night/strike.fs",
+  449
+ ],
+ [
+  "assets/m4/water_trail.vs",
+  439
+ ],
+ [
+  "assets/night/effects.vs",
+  413
+ ],
+ [
+  "assets/m4/depth.fs",
+  264
+ ],
+ [
+  "assets/m4/water_film.vs",
+  244
+ ]
+];
+ const total=files.reduce((sum,f)=>sum+f[1],0);
+ let done=0;
+ progress('Loading assets',2);
+ await Promise.all(Array.from({length:4},async()=>{
+  while(files.length && !stopped){
+   const [p,size]=files.shift();
+   let r;
+   for(let attempt=0;attempt<3;attempt++){
+    try{
+     r=await fetch(new URL(p,location.href));
+     if(r.ok)break;
+     if(r.status<500)break;
+    }catch(e){if(attempt===2)throw e}
+    await new Promise(resolve=>setTimeout(resolve,300*(attempt+1)));
+   }
+   if(!r?.ok)throw Error('Could not load '+p);
+   const data=new Uint8Array(await r.arrayBuffer()),i=p.lastIndexOf('/'),dir='/'+p.slice(0,i);
+   Module.FS.mkdirTree(dir);
+   Module.FS.createDataFile(dir,p.slice(i+1),data,true,true,true);
+   done+=size;
+   progress('Loading assets',2+26*done/total);
+  }
+ }));
+ if(stopped)return;
+ progress('Preparing graphics',29);
+ await new Promise(requestAnimationFrame);
+ for(let f of configs)try{
+  const value=localStorage.getItem('night'+f);
+  if(value)Module.FS.writeFile(f,value);
+ }catch{}
+ Module.callMain([]);
+ }catch(e){failed(e)}
+ }};
+</script><script src="night.js"></script>
+
