@@ -46,5 +46,20 @@ void main(){
     pos=(matModel*vec4(v,1.)).xyz;
     n=mat3(matModel)*normal;
     base=vertexColor.rgb;
-    gl_Position=mvp*vec4(v,1.);
+    vec4 clipPos=mvp*vec4(v,1.);
+    // Keep distant traffic taillights/headlights crisp and readable instead of vanishing subpixel on LOD1.
+    if(role==11||role==21){
+        float d=max(0.,clipPos.w-22.);
+        float push=.005+.00065*min(d,230.);
+        v+=normalize(normal)*push;
+        // Slight vertical prominence at long distance so twin red LEDs stay clearly visible at 100-280m.
+        if(role==11 && d>8.){
+            float grow=.00055*min(d,210.);
+            v.y+=sign(normal.y+local.y-.72)*grow;
+        }
+        pos=(matModel*vec4(v,1.)).xyz;
+        clipPos=mvp*vec4(v,1.);
+        clipPos.z-=min(.0015,d*.000008)*clipPos.w;
+    }
+    gl_Position=clipPos;
 }

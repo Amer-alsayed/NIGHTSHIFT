@@ -81,32 +81,36 @@ vec3 gradeNight(vec3 raw,vec2 uv,vec3 bloom,float dither){
         return clamp(outCol*vig+dither,0.,1.);
     }
     // Vibrant, dark, high-contrast cinema/bodycam night optics (Night Cam = 1, Raw Cam = 2):
-    // 1. Keep pitch-dark forest & underbody shadows CRUSHED DARK while punching lit car paint,
-    //    wet specular pools & emissive lights way up for dramatic real-night contrast!
+    // 1. Keep pitch-dark forest & underbody shadows CRUSHED DARK while preserving distant red taillights
+    //    (using red-aware luminance so distant subpixel taillights NEVER get crushed!) and preventing
+    //    headlight-lit cars from blowing out to pure white!
     float rawMode=camFilter==2?1.:0.;
-    float darkToe=mix(mix(.24,.19,rawMode),mix(1.48,1.58,rawMode),smoothstep(.016,.24,lum));
+    float lampLum=max(lum,max(lin.r*.88,max(lin.g*.68,lin.b*.45)));
+    float darkToe=mix(mix(.24,.19,rawMode),mix(1.30,1.38,rawMode),smoothstep(.016,.24,lampLum));
 
     // Pure-chroma emissive boost gated strictly to genuine emissive LEDs & signs
     // (painted red cars, guardrails, gantry steel & rain stay 100% realistic!).
     float redChroma=max(0.,lin.r-max(lin.g,lin.b)*1.55);
     float redPurity=redChroma/max(lin.r,1e-4);
-    float redLed=smoothstep(.22,.50,redChroma)*smoothstep(.58,.86,redPurity)*redChroma;
+    // Keep distant MSAA-thinned red taillights visible down to redChroma ~0.12 when red purity is very high (>0.78)!
+    float distantRed=smoothstep(.10,.26,redChroma)*smoothstep(.76,.92,redPurity);
+    float redLed=(smoothstep(.22,.50,redChroma)*smoothstep(.58,.86,redPurity)+distantRed*.55)*redChroma;
     float greenChroma=max(0.,lin.g-lin.r*1.28)*smoothstep(.14,.36,lin.g);
     float amberChroma=max(0.,min(lin.r,lin.g*1.65)-lin.b*2.2)*smoothstep(.28,.56,lin.r);
 
-    vec3 emissiveBoost=vec3(redLed*mix(4.6,5.8,rawMode), redLed*mix(.28,.40,rawMode)+greenChroma*mix(.95,1.35,rawMode), redLed*mix(.36,.50,rawMode)+greenChroma*mix(.35,.55,rawMode))
+    vec3 emissiveBoost=vec3(redLed*mix(4.6,5.8,rawMode), redLed*mix(.26,.38,rawMode)+greenChroma*mix(.95,1.35,rawMode), redLed*mix(.34,.48,rawMode)+greenChroma*mix(.35,.55,rawMode))
                       +vec3(amberChroma*mix(1.30,1.75,rawMode), amberChroma*mix(.82,1.12,rawMode), amberChroma*.12);
     // Incandescent hot white-pink core burn strictly on bright crimson LED taillights!
     float redCore=smoothstep(.24,.56,redChroma)*smoothstep(.60,.86,redPurity);
     emissiveBoost+=vec3(1.65,.72,.78)*redCore*mix(1.75,2.35,rawMode);
 
-    float bloomGain=mix(.56,.76,rawMode);
+    float bloomGain=mix(.54,.72,rawMode);
     vec3 hdr=lin*darkToe+emissiveBoost+bloom*bloomGain;
 
-    // General CMOS highlight core clipping on headlights, sign arrows, and intense specular highlights
+    // General CMOS highlight core clipping ONLY on ultra-bright emissives (never headlight-lit white cars!)
     float peak=max(hdr.r,max(hdr.g,hdr.b));
-    float clipCore=smoothstep(.92,2.15,peak);
-    hdr+=vec3(clipCore*mix(.38,.60,rawMode)*peak);
+    float clipCore=smoothstep(1.25,2.45,peak);
+    hdr+=vec3(clipCore*mix(.32,.52,rawMode)*peak);
 
     // Rich AgX filmic tone-map (preserves vibrant reds/golds/emeralds while rolling cores smoothly to white!)
     vec3 outCol=pow(agxNocturnal(hdr),vec3(.45455));

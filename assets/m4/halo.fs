@@ -40,12 +40,13 @@ vec3 prefilterColor(vec3 srgb){
 
     float greenChroma=max(0.,c.g-c.r*1.28)*smoothstep(.14,.36,c.g);
     float amberChroma=max(0.,min(c.r,c.g*1.65)-c.b*2.2)*smoothstep(.28,.56,c.r);
-    float whiteHot=smoothstep(.58,.94,minC)*peak;
+    // Keep whiteHot high so headlight-lit white cars NEVER bloom into white blobs—only real headlights/arrows/lightning!
+    float whiteHot=smoothstep(.76,.96,minC)*peak;
 
-    float redGlow=redMask*mix(2.8,3.6,rawMode);
+    float redGlow=redMask*mix(2.9,3.7,rawMode);
     float greenGlow=smoothstep(.20,.58,greenChroma)*mix(.88,1.22,rawMode);
     float amberGlow=smoothstep(.24,.60,amberChroma)*mix(.92,1.28,rawMode);
-    float whiteGlow=whiteHot*mix(1.45,1.95,rawMode);
+    float whiteGlow=whiteHot*mix(1.40,1.85,rawMode);
 
     vec3 outGlow=vec3(0.);
     // Pure vivid ruby-crimson halation (slightly more B than G prevents muddy orange shift!)
@@ -56,7 +57,7 @@ vec3 prefilterColor(vec3 srgb){
     outGlow+=vec3(c.r*1.18,c.g*.88,c.b*.18)*amberGlow;
     // Pure white headlight / arrow / lightning bloom
     outGlow+=c*whiteGlow;
-    float specContrib=smoothstep(.64,.97,peak)*mix(.55,.85,rawMode);
+    float specContrib=smoothstep(.78,.98,peak)*mix(.45,.72,rawMode);
     outGlow+=c*specContrib;
     return outGlow;
 }
