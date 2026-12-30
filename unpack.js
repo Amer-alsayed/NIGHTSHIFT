@@ -30,11 +30,9 @@ async function unpack(entry,response){
  if(data.length!==length)throw Error('Incomplete '+path);
  return data;
 }
-if(typeof self!=='undefined')self.onmessage=async({data:entry})=>{
+if(typeof self!=='undefined')self.onmessage=async({data:{entry,blob}})=>{
  try{
-  const r=await fetch(new URL(entry[2],self.location.href));
-  if(!r.ok)throw Error('Download failed');
-  const bytes=await unpack(entry,r);
+  const bytes=await unpack(entry,new Response(blob));
   self.postMessage(bytes,[bytes.buffer]);
  }catch(e){self.postMessage(String(e))}
 };

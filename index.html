@@ -16,10 +16,10 @@ h1 span:last-child{color:#f3f4f5}
 small{font-size:11px;font-weight:650;letter-spacing:.14em;text-transform:uppercase;color:#a6a8ac}
 button{margin-top:18px;padding:9px 15px;border:1px solid #45474b;background:transparent;color:#ddd;font:600 11px Inter,system-ui,sans-serif;letter-spacing:.11em;cursor:pointer}
 @keyframes turn{to{transform:rotate(360deg)}}
-output{position:fixed;top:12px;left:12px;color:white;background:#000a;font:12px/1.5 monospace;pointer-events:none;padding:4px 8px}
+output{pointer-events:none;font-variant-numeric:tabular-nums;position:fixed;top:12px;left:12px;color:white;background:#000a;font:12px/1.5 monospace;padding:4px 8px}
 output:empty{display:none}
 </style><canvas id="canvas" width="1920" height="1080" tabindex="0"></canvas><aside><div class="boot"><h1><span>NIGHT</span><span>SHIFT</span></h1><div class="spinner" aria-hidden="true"><span id="percent">1%</span></div><small role="status">Starting engine</small><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
-<script>const nativeMatchMedia=window.matchMedia?.bind(window);window.matchMedia=function(query){const media=nativeMatchMedia?nativeMatchMedia(query):{matches:false};if(!media.addEventListener)media.addEventListener=function(type,fn){if(type==="change")media.addListener?.(fn)};return media};</script><script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
+<script>const nativeMatchMedia=window.matchMedia?.bind(window);window.matchMedia=function(query){const media=nativeMatchMedia?nativeMatchMedia(query):{matches:false};if(!media.addEventListener)media.addEventListener=function(type,fn){if(type==="change")media.addListener?.(fn)};return media};</script><script>
 const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
 let stopped=false,level=1;
 function progress(text,n){
@@ -30,11 +30,47 @@ function progress(text,n){
  document.querySelector('.spinner').style.setProperty('--progress',(level*3.6)+'deg');
  document.querySelector('#percent').textContent=level+'%';
 }
-const failed=e=>{stopped=true;label.textContent=String(e);document.querySelector('button').hidden=false;console.error(e)};
-window.addEventListener('error',e=>failed(e.message))
+function failed(error){
+ if(stopped||window.running)return;
+ stopped=true;
+ console.error(error);
+ label.textContent=navigator.onLine===false?'Reconnect to the internet and retry':String(error?.message||error).slice(0,130);
+ document.querySelector('button').hidden=false;
+}
+window.addEventListener('error',e=>{if(e.message&&(!e.filename||e.filename.startsWith(location.origin)))failed(e.message)});
+window.addEventListener('unhandledrejection',e=>failed(e.reason));
 surface.oncontextmenu=e=>e.preventDefault();
-const fullscreen=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen();
+async function lockEscape(){
+ if(!document.fullscreenElement||!navigator.keyboard?.lock)return;
+ try{
+  await navigator.keyboard.lock(['Escape']);
+  if(!document.fullscreenElement)navigator.keyboard.unlock?.();
+ }catch(e){console.info('Use B for pause and back')}
+}
+async function fullscreen(){
+ try{
+  if(document.fullscreenElement)await document.exitFullscreen();
+  else{
+   await document.documentElement.requestFullscreen();
+   await lockEscape();
+  }
+ }catch(e){console.warn('Fullscreen unavailable',e)}
+}
+document.addEventListener('fullscreenchange',()=>{
+ if(!document.fullscreenElement){navigator.keyboard?.unlock?.();return}
+ surface.focus();
+ lockEscape();
+});
+addEventListener('focus',lockEscape);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)lockEscape()});
+addEventListener('keydown',e=>{
+ if(!window.running)return;
+ if(e.code==='Escape')e.preventDefault();
+ else if(e.code==='F11'&&!e.repeat){e.preventDefault();e.stopImmediatePropagation();fullscreen()}
+},true);
 surface.ondblclick=fullscreen;
+const debugFPS=new URLSearchParams(location.search).has('fps');
+function savedFPS(){try{return localStorage.getItem('night.showFPS')==='1'}catch{return false}}
 const configs=['settings','traffic','paint','paint-911','paint-sp3','paint-svj','paint-urus'].map(n=>'/'+n+'.cfg');
 function syncSettings(){
  if(!window.running)return;
@@ -118,9 +154,16 @@ function createPacer(){
   }
  };
 }
-const release='pack1';
+const release='boot3';
 const assetURL=p=>new URL(p+(/\.(fs|vs)$/.test(p)?'?v='+release:''),location.href);
-var Module={locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:surface,progress,pacer:createPacer(),
+var Module={
+ showFPS:debugFPS||savedFPS(),
+ setFPS(on){
+  Module.showFPS=!!on;
+  meter.textContent=on&&window.stats?window.stats.fps+' FPS':'';
+  try{localStorage.setItem('night.showFPS',on?'1':'0')}catch{}
+ },
+ locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:surface,progress,pacer:createPacer(),
  stopSound(){node?.disconnect();ctx?.close()},
  async startSound(control,samples){
   try{
@@ -174,9 +217,9 @@ var Module={locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:sur
  if(t-last>=1000){
  window.stats={fps:Math.round(count*1000/(t-last)),driving,kph,preset};
  if(Module.pacer)Object.assign(stats,Module.pacer.report());
- if(location.search.includes('fps')){
+ if(Module.showFPS){
   meter.textContent=stats.fps+' FPS';
-  if(Module.pacer && driving)meter.textContent+='  |  P95 '+stats.p95.toFixed(1)+' ms  |  Key to submit '+(stats.keyAge?stats.keyAge.toFixed(0)+' ms':'—');
+  if(debugFPS && Module.pacer && driving)meter.textContent+='  |  P95 '+stats.p95.toFixed(1)+' ms  |  Key to submit '+(stats.keyAge?stats.keyAge.toFixed(0)+' ms':'—');
  }
  last=t;count=0;
  }
@@ -195,35 +238,52 @@ var Module={locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:sur
  const total=files.reduce((a,e)=>a+e[1],0);
  Module.assetsPhase=0;
  progress('Loading assets',2);
- async function download(entry,worker){
-  const [p,size,name,original]=entry;
-  if(worker && name){
+ async function readAsset(url,expected,retries){
+  for(let attempt=0;;attempt++){
+   const controller=new AbortController();
+   const timer=setTimeout(()=>controller.abort(),90000);
    try{
-    const bytes=await new Promise((resolve,reject)=>{
-     worker.onmessage=e=>typeof e.data==='string'?reject(Error(e.data)):resolve(e.data);
-     worker.onerror=e=>{e.preventDefault();reject(Error(e.message))};
-     worker.postMessage(entry);
-    });
-    return bytes;
-   }catch(e){console.warn('Using original asset',p,e)}
-  }
-  for(let i=0;i<3;i++){
-   try{
-    const r=await fetch(assetURL(p));
-    if(!r.ok)throw Error('Could not load '+p);
-    return new Uint8Array(await r.arrayBuffer());
-   }catch(e){if(i===2)throw e;await new Promise(resolve=>setTimeout(resolve,300*(i+1)))}
+    const r=await fetch(url,{signal:controller.signal,cache:attempt?'reload':'default'});
+    if(!r.ok)throw Error('Unavailable asset');
+    const data=new Uint8Array(await r.arrayBuffer());
+    if(!data.length || (expected && data.length!==expected))throw Error('Incomplete asset');
+    return data;
+   }catch(e){
+    if(attempt>=retries || stopped)throw e;
+    await new Promise(resolve=>setTimeout(resolve,450*(attempt+1)));
+   }finally{clearTimeout(timer)}
   }
  }
+ async function download(entry,slot){
+  const [p,size,name,original]=entry;
+  if(packed && name && !slot.disabled){
+   try{
+    const blob=await readAsset(assetURL(name),size,1);
+    try{
+     const worker=slot.worker??=new Worker('unpack.js?v='+release);
+     return await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(Error('Decode timed out')),20000);
+      worker.onmessage=e=>{
+       clearTimeout(timer);
+       if(e.data instanceof Uint8Array && e.data.length===original)resolve(e.data);
+       else reject(Error('Invalid asset'));
+      };
+      worker.onerror=e=>{e.preventDefault();clearTimeout(timer);slot.disabled=true;reject(Error(e.message))};
+      worker.onmessageerror=()=>{clearTimeout(timer);reject(Error('Worker transfer failed'))};
+      worker.postMessage({entry,blob},[blob.buffer]);
+     });
+    }catch(e){slot.worker?.terminate();slot.worker=null;throw e}
+   }catch(e){console.warn('Using original asset',p,e)}
+  }
+  try{return await readAsset(assetURL(p),/\.(fs|vs)$/.test(p)?0:original||size,2)}
+  catch{throw Error('Download interrupted. Check your connection and retry.')}
+ }
  await Promise.all(Array.from({length:constrained?2:4},async()=>{
-  let worker;
+  const slot={};
   try{
    while(files.length && !stopped){
-    const entry=files.shift(),[p,size,name]=entry;
-    if(packed && name && worker===undefined){
-     try{worker=new Worker('unpack.js?v='+release)}catch{worker=null}
-    }
-    const data=await download(entry,worker);
+    const entry=files.shift(),[p,size]=entry;
+    const data=await download(entry,slot);
     if(stopped)return;
     const i=p.lastIndexOf('/');
     Module.FS.mkdirTree('/'+p.slice(0,i));
@@ -243,18 +303,39 @@ var Module={locateFile:p=>new URL(p+'?v='+release,location.href).href,canvas:sur
     }
     if(performance.now()-lastYield>7){lastYield=performance.now();await new Promise(requestAnimationFrame)}
    }
-  }finally{worker?.terminate()}
+  }finally{slot.worker?.terminate()}
  }));
  }catch(e){failed(e)}
  }};
-if(window.crossOriginIsolated){
+async function boot(){
+ const url=new URL(location.href);
+ if(!window.crossOriginIsolated){
+  if(!navigator.serviceWorker)throw Error('Please open the game in a browser with service workers enabled.');
+  if(url.searchParams.has('nsboot')){
+   url.searchParams.delete('nsboot');history.replaceState(null,'',url);
+   throw Error('Browser isolation unavailable. Allow site data and retry.');
+  }
+  progress('Preparing browser',1);
+  const registration=await navigator.serviceWorker.register(new URL('sw.js',url),{scope:new URL('./',url).pathname,updateViaCache:'none'});
+  if(registration.waiting)registration.waiting.postMessage('skipWaiting');
+  await Promise.race([navigator.serviceWorker.ready,new Promise((_,reject)=>setTimeout(()=>reject(Error('Browser setup timed out. Please retry.')),30000))]);
+  url.searchParams.set('nsboot','1');
+  location.replace(url);return;
+ }
+ if(url.searchParams.has('nsboot')){url.searchParams.delete('nsboot');history.replaceState(null,'',url)}
+ if(typeof SharedArrayBuffer==='undefined'||!window.WebAssembly)throw Error('This browser does not support shared WebAssembly memory.');
  const hint=document.createElement('link');
  hint.rel='preload';hint.as='fetch';hint.crossOrigin='anonymous';
  hint.href=assetURL('assets/racer/hide.jpg');document.head.append(hint);
  const runtime=document.createElement('script');
  runtime.src='night.js?v='+release;
- runtime.onerror=()=>failed('Engine download failed');
+ let tries=0;
+ runtime.onerror=()=>{
+  if(++tries>2){failed('Engine download failed. Please retry.');return}
+  setTimeout(()=>{const next=document.createElement('script');next.src=runtime.src+'&retry='+tries;next.onerror=runtime.onerror;document.head.append(next)},600*tries);
+ };
  document.head.append(runtime);
 }
+boot().catch(failed);
 </script>
 
