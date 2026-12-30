@@ -624,7 +624,7 @@ void main(){
     // Leave headroom under the filmic shoulder for the brake circuit.
     float stopPower=smoothstep(.012,.22,braking);
     if(!imported && part==11){
-        vec3 running=night==1?vec3(.21,.0018,.0008):vec3(.24,.001,.001);
+        vec3 running=night==1?vec3(.52,.0055,.0035):vec3(.24,.001,.001);
         vec3 stop=vec3(2.55,.048,.010)*stopPower;
         color+=((headlights>0?running:vec3(0.))+stop)*(.74+.26*segments);
     }

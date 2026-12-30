@@ -17,17 +17,48 @@ vec3 prefilterColor(vec3 srgb){
     vec3 c=pow(max(srgb,vec3(0.)),vec3(2.2));
     float lum=luma(c);
     float peak=max(c.r,max(c.g,c.b));
-    // Preserve deep crimson brake lights, amber signals & emerald signs without blooming dark trees/sky.
-    float redEnergy=max(0.,c.r-max(c.g,c.b)*.45);
-    float greenEnergy=max(0.,c.g-max(c.r,c.b)*.55);
-    float metric=max(lum,max(peak*.84,max(redEnergy*(camFilter>0?1.32:1.08),greenEnergy*(camFilter>0?.95:.75))));
-    float threshold=camFilter==2?.56:(camFilter==1?.62:.72);
-    float knee=camFilter>0?.18:.18;
-    float soft=clamp(metric-threshold+knee,0.,2.*knee);
-    soft=soft*soft/(4.*knee+1e-5);
-    float contrib=max(soft,metric-threshold)/max(metric,1e-4);
-    float punch=1.+(camFilter==2?3.10:(camFilter==1?2.35:1.55))*smoothstep(.74,.99,peak);
-    return c*contrib*punch;
+    if(camFilter==0){
+        float redEnergy=max(0.,c.r-max(c.g,c.b)*.48);
+        float metric=max(lum,max(peak*.82,redEnergy*1.08));
+        float threshold=.72,knee=.18;
+        float soft=clamp(metric-threshold+knee,0.,2.*knee);
+        soft=soft*soft/(4.*knee+1e-5);
+        float contrib=max(soft,metric-threshold)/max(metric,1e-4);
+        float punch=1.+1.55*smoothstep(.82,.995,peak);
+        return c*contrib*punch;
+    }
+    // Chroma-selective emissive extraction for Night Cam (1) and Raw Cam (2):
+    // Catches crimson taillights, amber signs/puddles, emerald gantry signs & bright white headlights
+    // WITHOUT blooming white car paint, rain streaks, or dark forest shadows!
+    float rawMode=camFilter==2?1.:0.;
+    float minC=min(c.r,min(c.g,c.b));
+    // Pure crimson LED extraction: ignores dark red car paint, guardrails, gantry steel & rain streaks,
+    // while catching genuine M4/traffic taillights, brake lights & bright red wet specular streaks!
+    float redChroma=max(0.,c.r-max(c.g,c.b)*1.55);
+    float redPurity=redChroma/max(c.r,1e-4);
+    float redMask=smoothstep(.24,.52,redChroma)*smoothstep(.58,.86,redPurity);
+
+    float greenChroma=max(0.,c.g-c.r*1.28)*smoothstep(.14,.36,c.g);
+    float amberChroma=max(0.,min(c.r,c.g*1.65)-c.b*2.2)*smoothstep(.28,.56,c.r);
+    float whiteHot=smoothstep(.58,.94,minC)*peak;
+
+    float redGlow=redMask*mix(2.8,3.6,rawMode);
+    float greenGlow=smoothstep(.20,.58,greenChroma)*mix(.88,1.22,rawMode);
+    float amberGlow=smoothstep(.24,.60,amberChroma)*mix(.92,1.28,rawMode);
+    float whiteGlow=whiteHot*mix(1.45,1.95,rawMode);
+
+    vec3 outGlow=vec3(0.);
+    // Pure vivid ruby-crimson halation (slightly more B than G prevents muddy orange shift!)
+    outGlow+=vec3(c.r*1.55,c.r*.09,c.r*.15)*redGlow;
+    // Crisp emerald gantry glow
+    outGlow+=vec3(c.r*.30,c.g*1.12,c.b*.92)*greenGlow;
+    // Warm golden-amber sign & puddle glow
+    outGlow+=vec3(c.r*1.18,c.g*.88,c.b*.18)*amberGlow;
+    // Pure white headlight / arrow / lightning bloom
+    outGlow+=c*whiteGlow;
+    float specContrib=smoothstep(.64,.97,peak)*mix(.55,.85,rawMode);
+    outGlow+=c*specContrib;
+    return outGlow;
 }
 
 void main(){
