@@ -13,7 +13,7 @@ small{font-size:12px;text-transform:uppercase;color:#dad8d6}
 #percent{color:#ff9433;font-variant-numeric:tabular-nums}
 button{background:#ff852d;border:none;font-weight:bold;padding:12px 20px;cursor:pointer;margin-top:20px}
 </style><aside><div class="boot"><h1>NIGHT<i>SHIFT</i></h1><div class="track"><span id="fill"></span></div><div class="status"><small role="status">Starting engine</small><span id="percent">1%</span></div><button hidden onclick="location.reload()">RETRY</button></div></aside><output></output>
-<script>
+<script>if(!crossOriginIsolated){if(!("serviceWorker" in navigator)){document.querySelector("small").textContent="This browser cannot start the game";throw Error("Service workers required for shared WebAssembly memory")}if(sessionStorage.getItem("nightshift-isolation-reload")){document.querySelector("small").textContent="Browser isolation unavailable";throw Error("Cross-origin isolation could not be enabled")}sessionStorage.setItem("nightshift-isolation-reload","1");navigator.serviceWorker.register(new URL("sw.js",location.href),{scope:new URL("./",location.href).pathname}).then(()=>navigator.serviceWorker.ready).then(()=>location.reload()).catch(e=>{document.querySelector("small").textContent="Could not prepare browser";console.error(e)})}else sessionStorage.removeItem("nightshift-isolation-reload");</script><script>
 const surface=document.querySelector('canvas'), label=document.querySelector('small'), meter=document.querySelector('output');
 let stopped=false,level=1;
 function progress(text,n){
