@@ -17,15 +17,16 @@ vec3 prefilterColor(vec3 srgb){
     vec3 c=pow(max(srgb,vec3(0.)),vec3(2.2));
     float lum=luma(c);
     float peak=max(c.r,max(c.g,c.b));
-    // Preserve deep crimson brake lights, amber signals & fiery sparks without blooming wet road/sky.
-    float redEnergy=max(0.,c.r-max(c.g,c.b)*.48);
-    float metric=max(lum,max(peak*.82,redEnergy*(camFilter>0?1.24:1.08)));
-    float threshold=camFilter==2?.44:(camFilter==1?.54:.72);
-    float knee=camFilter>0?.22:.18;
+    // Preserve deep crimson brake lights, amber signals & emerald signs without blooming dark trees/sky.
+    float redEnergy=max(0.,c.r-max(c.g,c.b)*.45);
+    float greenEnergy=max(0.,c.g-max(c.r,c.b)*.55);
+    float metric=max(lum,max(peak*.84,max(redEnergy*(camFilter>0?1.32:1.08),greenEnergy*(camFilter>0?.95:.75))));
+    float threshold=camFilter==2?.56:(camFilter==1?.62:.72);
+    float knee=camFilter>0?.18:.18;
     float soft=clamp(metric-threshold+knee,0.,2.*knee);
     soft=soft*soft/(4.*knee+1e-5);
     float contrib=max(soft,metric-threshold)/max(metric,1e-4);
-    float punch=1.+(camFilter==2?2.15:(camFilter==1?1.85:1.55))*smoothstep(.76,.995,peak);
+    float punch=1.+(camFilter==2?3.10:(camFilter==1?2.35:1.55))*smoothstep(.74,.99,peak);
     return c*contrib*punch;
 }
 
@@ -63,13 +64,13 @@ void main(){
         return;
     }
     // stage == 2: 9-tap tent upsample; Night/Raw Cam widens optical halation for real night-lens glow.
-    vec2 d=px*vec2(radius*(camFilter==2?1.32:(camFilter==1?1.24:1.16)),
-                   radius*(camFilter==2?1.14:(camFilter==1?1.04:.96)));
+    vec2 d=px*vec2(radius*(camFilter==2?1.42:(camFilter==1?1.28:1.16)),
+                   radius*(camFilter==2?1.24:(camFilter==1?1.08:.96)));
     vec3 sum=textureLod(texture0,uv,0.).rgb*4.;
     sum+=(textureLod(texture0,uv+vec2(-d.x,0.),0.).rgb+textureLod(texture0,uv+vec2(d.x,0.),0.).rgb)*2.;
     sum+=(textureLod(texture0,uv+vec2(0.,-d.y),0.).rgb+textureLod(texture0,uv+vec2(0.,d.y),0.).rgb)*2.;
     sum+=textureLod(texture0,uv+vec2(-d.x,-d.y),0.).rgb+textureLod(texture0,uv+vec2( d.x,-d.y),0.).rgb
         +textureLod(texture0,uv+vec2(-d.x, d.y),0.).rgb+textureLod(texture0,uv+vec2( d.x, d.y),0.).rgb;
-    float carry=camFilter==2?.78:(camFilter==1?.70:.62);
+    float carry=camFilter==2?.76:(camFilter==1?.70:.62);
     finalColor=vec4(sum*(carry/16.),1.);
 }

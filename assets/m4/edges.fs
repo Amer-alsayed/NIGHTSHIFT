@@ -13,6 +13,16 @@ out vec4 finalColor;
 float luma(vec3 c){return dot(c,vec3(.299,.587,.114));}
 vec3 readPixel(vec2 uv){return textureLod(texture0,uv,0.).rgb;}
 float ign(vec2 p){return fract(52.9829189*fract(dot(p,vec2(.06711056,.00583715))));}
+float hash12(vec2 p){
+    vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+    p3+=dot(p3,p3.yzx+33.33);
+    return fract((p3.x+p3.y)*p3.z);
+}
+vec3 hash32(vec2 p){
+    vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
+    p3+=dot(p3,p3.yxz+33.33);
+    return fract((p3.xxy+p3.yzz)*p3.zyx);
+}
 
 vec3 filterEdges(vec2 p){
     vec2 stepUV=1./vec2(textureSize(texture0,0));
@@ -70,48 +80,44 @@ vec3 gradeNight(vec3 raw,vec2 uv,vec3 bloom,float dither){
         float vig=1.-.18*dot(uv-.5,uv-.5);
         return clamp(outCol*vig+dither,0.,1.);
     }
-    // Realistic high-ISO night-highway camera optics (Night Cam = 1, Raw Cam = 2):
-    // 1. Natural shadow compression + white-core LED clipping + wide optical halation.
+    // Dark, high-contrast Bodycam / raw night-highway camera optics (Night Cam = 1, Raw Cam = 2):
+    // 1. Deep crushed low-dynamic-range night shadows (ZERO milky whitening!) + explosive LED clipping.
     float rawMode=camFilter==2?1.:0.;
-    float darkToe=mix(mix(.58,.66,rawMode),mix(1.12,1.18,rawMode),smoothstep(.015,.34,lum));
-    float bloomGain=mix(.60,.90,rawMode);
+    float darkToe=mix(mix(.28,.20,rawMode),mix(1.06,1.12,rawMode),smoothstep(mix(.026,.034,rawMode),mix(.40,.46,rawMode),lum));
+    float bloomGain=mix(.64,.92,rawMode);
     vec3 hdr=lin*darkToe+bloom*bloomGain;
-    // CMOS highlight crosstalk: intense crimson taillights & headlights clip toward white-hot cores
-    // while keeping lush saturated crimson/amber halos around them.
+    // Small-sensor CMOS highlight clipping: ONLY genuine bright LEDs & sign cores burn hot white-pink/white
+    // while keeping deep, saturated crimson/emerald/amber optical halation around them.
     float peak=max(hdr.r,max(hdr.g,hdr.b));
-    float clipCore=smoothstep(mix(.76,.62,rawMode),mix(1.65,1.30,rawMode),peak);
-    hdr+=vec3(clipCore*mix(.48,.78,rawMode)*peak);
-    // Slight warm-neutral streetlamp white balance (tiny warm midtones, crisp cool-white clipping).
-    hdr*=mix(vec3(1.015,.998,.972),vec3(1.032,.995,.952),rawMode);
+    float clipCore=smoothstep(mix(.74,.60,rawMode),mix(1.65,1.32,rawMode),peak);
+    hdr+=vec3(clipCore*mix(.58,.92,rawMode)*peak);
+    // Gritty raw night camera color balance (slightly cool-neutral darks, crisp warm-white/crimson lights).
+    hdr*=mix(vec3(1.00,.995,1.015),vec3(.99,.99,1.03),rawMode);
     vec3 outCol=pow(agxNocturnal(hdr),vec3(.45455));
 
-    // 2. Low-light camera color roll-off: gently mute asphalt/forest midtones while keeping red/amber/green lights vivid.
+    // 2. High-contrast camera S-curve in shadows + muted natural road/body saturation with vivid light protection.
+    outCol=pow(max(outCol,vec3(0.)),vec3(mix(1.06,1.12,rawMode)));
     float y=luma(outCol);
     float chroma=max(outCol.r,max(outCol.g,outCol.b))-min(outCol.r,min(outCol.g,outCol.b));
-    float lightProtect=smoothstep(.26,.72,max(y,chroma));
-    float sat=mix(mix(.82,.72,rawMode),1.02,lightProtect);
+    float lightProtect=smoothstep(.24,.68,max(y,chroma));
+    float sat=mix(mix(.82,.72,rawMode),mix(1.06,1.10,rawMode),lightProtect);
     outCol=mix(vec3(y),outCol,sat);
 
-    // 3. Lifted milky-charcoal CMOS black floor (real night sensors never crush to sterile #000).
-    vec3 blackFloor=mix(vec3(.021,.020,.022),vec3(.036,.034,.036),rawMode);
-    outCol=blackFloor+outCol*(1.-blackFloor);
-
-    // 4. Night-lens corner vignette.
+    // 3. Deep natural night-lens corner vignette (frames the highway like an action-cam / dashcam lens).
     float r2=dot(uv-.5,uv-.5);
-    float vig=1.-mix(.30,.44,rawMode)*r2;
-    outCol*=vig;
+    float vig=1.-mix(.42,.60,rawMode)*r2;
+    outCol*=max(.22,vig);
 
-    // 5. Fine animated high-ISO CMOS shadow grain (~24fps video cadence, strongest in shadows).
+    // 4. Gritty, dark (non-whitening!) 24fps high-ISO CMOS grain using artifact-free hash:
+    //    Fades to zero in pitch-black sky/trees so blacks stay pure dark, while giving organic video grit to road & midtones.
     float frameSeed=floor(camTime*24.);
-    vec2 gCoord=floor(gl_FragCoord.xy*(rawMode>.5?.72:1.));
-    float nLuma=fract(sin(dot(gCoord+vec2(frameSeed*17.13,frameSeed*31.7),vec2(12.9898,78.233)))*43758.5453)-.5;
-    vec3 nChroma=vec3(
-        fract(sin(dot(gCoord+vec2(frameSeed*9.1,3.7),vec2(39.346,11.135)))*24634.6345),
-        fract(sin(dot(gCoord+vec2(frameSeed*13.7,7.3),vec2(73.156,52.235)))*31415.9265),
-        fract(sin(dot(gCoord+vec2(frameSeed*19.3,11.9),vec2(17.713,91.321)))*19283.7465))-.5;
-    float shadowMask=pow(clamp(1.-y*1.25,0.,1.),1.65);
-    float grainAmt=mix(.030,.052,rawMode)*(.28+.72*shadowMask);
-    outCol+=vec3(nLuma)*grainAmt+nChroma*(grainAmt*.38*shadowMask);
+    vec2 gCoord=floor(gl_FragCoord.xy*(rawMode>.5?.85:1.));
+    vec2 seedOff=vec2(fract(frameSeed*.137)*313.7,fract(frameSeed*.291)*521.3);
+    float nLuma=hash12(gCoord+seedOff)-.5;
+    vec3 nChroma=hash32(gCoord+seedOff*1.73)-.5;
+    float midDarkMask=smoothstep(.018,.12,y)*pow(clamp(1.-y*1.1,0.,1.),1.35);
+    float grainAmt=mix(.038,.062,rawMode)*midDarkMask;
+    outCol+=vec3(nLuma)*grainAmt+nChroma*(grainAmt*.32);
     return clamp(outCol+dither,0.,1.);
 }
 
@@ -119,8 +125,8 @@ vec2 cameraWarpUV(vec2 uv){
     if(camFilter==0)return uv;
     vec2 centered=uv-.5;
     float r2=dot(centered,centered);
-    float k=camFilter==2?.044:.014;
-    float zoom=1./(1.+k*.5);
+    float k=camFilter==2?.068:.024;
+    float zoom=1./(1.+k*.52);
     return clamp(.5+centered*(1.+k*r2)*zoom,.001,.999);
 }
 
@@ -130,21 +136,24 @@ vec3 cameraOptics(vec2 uv,vec3 edgeCol){
     vec2 centered=uv-.5;
     float r2=dot(centered,centered);
     float rawMode=camFilter==2?1.:0.;
-    // Wide-open night lens PSF softness + subtle horizontal video chroma softness in Raw Cam.
-    float spread=mix(1.18,1.72,rawMode);
-    vec2 ox=vec2(px.x*spread*(1.+.35*rawMode),0.);
-    vec2 oy=vec2(0.,px.y*spread);
-    vec3 soft=(edgeCol*2.
+    // Wide-open night camera optical softness + subtle vertical wet-road reflection smear in lower half.
+    float spread=mix(1.32,2.02,rawMode);
+    float roadZone=smoothstep(.48,.78,uv.y);
+    vec2 ox=vec2(px.x*spread*(1.+.28*rawMode),0.);
+    vec2 oy=vec2(0.,px.y*spread*(1.+.55*roadZone));
+    vec2 od=vec2(ox.x*.72,oy.y*.72);
+    vec3 soft=(edgeCol*2.2
               +readPixel(clamp(uv+ox,.001,.999))+readPixel(clamp(uv-ox,.001,.999))
-              +readPixel(clamp(uv+oy,.001,.999))+readPixel(clamp(uv-oy,.001,.999)))/6.;
-    // Subtle radial chromatic aberration toward lens edges (center stays clean).
-    vec2 ca=centered*(mix(.0018,.0034,rawMode)*r2*2.2);
+              +readPixel(clamp(uv+oy,.001,.999))+readPixel(clamp(uv-oy,.001,.999))
+              +(readPixel(clamp(uv+od,.001,.999))+readPixel(clamp(uv-od,.001,.999))
+               +readPixel(clamp(uv+vec2(od.x,-od.y),.001,.999))+readPixel(clamp(uv+vec2(-od.x,od.y),.001,.999)))*.55)/8.4;
+    // Authentic radial glass chromatic aberration near frame edges (center stays clean).
+    vec2 ca=centered*(mix(.0024,.0046,rawMode)*r2*2.4);
     vec3 fringing=vec3(
         readPixel(clamp(uv+ca,.001,.999)).r,
         edgeCol.g,
         readPixel(clamp(uv-ca,.001,.999)).b);
-    vec3 combined=mix(fringing,soft,mix(.44,.70,rawMode));
-    return combined;
+    return mix(fringing,soft,mix(.55,.80,rawMode));
 }
 
 vec3 sampleCamBloom(vec2 uv){
@@ -152,26 +161,16 @@ vec3 sampleCamBloom(vec2 uv){
     if(camFilter==0)return b;
     vec2 px=1./vec2(textureSize(glowMap,0));
     float rawMode=camFilter==2?1.:0.;
-    // Subtle horizontal lens-veil streak & wider soft halation halo around bright LEDs.
-    vec2 hOff=vec2(px.x*mix(3.2,5.6,rawMode),0.);
-    vec2 vOff=vec2(0.,px.y*mix(2.0,3.6,rawMode));
+    // Subtle horizontal lens-glare streak & vertical wet-atmosphere halation around bright LEDs.
+    vec2 hOff=vec2(px.x*mix(3.6,6.2,rawMode),0.);
+    vec2 vOff=vec2(0.,px.y*mix(2.4,4.2,rawMode));
     vec3 veil=(texture(glowMap,clamp(uv+hOff,.002,.998)).rgb
-              +texture(glowMap,clamp(uv-hOff,.002,.998)).rgb)*.26
+              +texture(glowMap,clamp(uv-hOff,.002,.998)).rgb)*.28
              +(texture(glowMap,clamp(uv+vOff,.002,.998)).rgb
-              +texture(glowMap,clamp(uv-vOff,.002,.998)).rgb)*.12;
-    return b*.76+veil;
+              +texture(glowMap,clamp(uv-vOff,.002,.998)).rgb)*.16;
+    return b*.74+veil;
 }
 
-float hash12(vec2 p){
-    vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
-    p3+=dot(p3,p3.yzx+33.33);
-    return fract((p3.x+p3.y)*p3.z);
-}
-vec3 hash32(vec2 p){
-    vec3 p3=fract(vec3(p.xyx)*vec3(.1031,.1030,.0973));
-    p3+=dot(p3,p3.yxz+33.33);
-    return fract((p3.xxy+p3.yzz)*p3.zyx);
-}
 float noise2(vec2 p){
     vec2 i=floor(p),f=fract(p);
     f=f*f*(3.-2.*f);
